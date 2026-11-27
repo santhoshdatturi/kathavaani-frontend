@@ -4,11 +4,12 @@ import { ClerkProvider } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { BrowserRouter } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { env } from "@/lib/env";
-import App from "./App";
+import { env, isClerkConfigured } from "@/lib/env";
+import { AuthPage } from "@/pages/auth-page";
+import App, { HomePage } from "./App";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -26,23 +27,39 @@ if (!rootElement) {
   throw new Error("Root element #root not found");
 }
 
+const appTree = (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <BrowserRouter>
+        {isClerkConfigured ? (
+          <App />
+        ) : (
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        )}
+        <Toaster position="bottom-right" />
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
 createRoot(rootElement).render(
   <StrictMode>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <ClerkProvider
-        publishableKey={env.VITE_CLERK_PUBLISHABLE_KEY}
-        appearance={{ theme: shadcn }}
-        afterSignOutUrl="/"
-      >
-        <QueryClientProvider client={queryClient}>
-          <TooltipProvider>
-            <BrowserRouter>
-              <App />
-              <Toaster position="bottom-right" />
-            </BrowserRouter>
-          </TooltipProvider>
-        </QueryClientProvider>
-      </ClerkProvider>
+      {isClerkConfigured ? (
+        <ClerkProvider
+          publishableKey={env.VITE_CLERK_PUBLISHABLE_KEY}
+          appearance={{ theme: shadcn }}
+          afterSignOutUrl="/"
+        >
+          {appTree}
+        </ClerkProvider>
+      ) : (
+        appTree
+      )}
     </ThemeProvider>
   </StrictMode>,
 );

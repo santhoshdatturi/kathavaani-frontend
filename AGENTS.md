@@ -83,6 +83,7 @@ Consistency is for the model as much as for us. Pick the existing word, don't co
 - **No empty `catch`**: Either handle errors meaningfully or let them propagate.
 - **Strict User-Friendly Error Mapping**: Never forward or display raw backend `error.message` strings, `str(exc)` payloads, stack traces, or HTTP/compiler internals in user-facing UI, toasts, or alerts. All API and transport errors must resolve through `src/lib/errors.ts` (`ERROR_MESSAGES` by `AppErrorCode` + `HTTP_STATUS_MESSAGES` by HTTP status) via `resolveSafeErrorMessage`.
 - **No Technical Jargon or Internal IDs in UI**: Never show developer/infrastructure terms (`S3`, `CORS`, `JWT`, `PEM`, `XHR`, `webhook`, `installation_id`) or raw internal database UUIDs/IDs in end-user copy or fallbacks unless the user explicitly asked for an ID field. Always render human labels.
+- **Optional Secrets & Graceful Degradation:** Strictly follow `docs/OPTIONAL_SECRETS_RULES.md` so the app renders without external keys and shows the service-specific unavailable message when an unconfigured service is accessed.
 
 # Architecture: Where things live
 

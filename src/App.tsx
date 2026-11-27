@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useAuth, UserButton } from "@clerk/react";
 import { Loader2Icon } from "lucide-react";
-import { Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { useApi } from "@/hooks/use-api";
 import { AuthPage } from "@/pages/auth-page";
 
@@ -17,7 +18,7 @@ function FullscreenLoading({ label }: { label: string }) {
   );
 }
 
-function HomePage() {
+export function HomePage({ isSignedIn = false }: { isSignedIn?: boolean }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="flex h-16 items-center justify-between border-b border-border px-6">
@@ -26,7 +27,15 @@ function HomePage() {
         </span>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <UserButton />
+          {isSignedIn ? (
+            <UserButton />
+          ) : (
+            <Link to="/auth">
+              <Button variant="outline" size="sm">
+                Sign in
+              </Button>
+            </Link>
+          )}
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-6">
@@ -61,13 +70,11 @@ function App() {
     return <FullscreenLoading label="Loading session" />;
   }
 
-  if (!isSignedIn) {
-    return <AuthPage />;
-  }
-
   return (
     <Routes>
-      <Route path="*" element={<HomePage />} />
+      <Route path="/" element={<HomePage isSignedIn={Boolean(isSignedIn)} />} />
+      <Route path="/auth" element={isSignedIn ? <Navigate to="/" replace /> : <AuthPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
