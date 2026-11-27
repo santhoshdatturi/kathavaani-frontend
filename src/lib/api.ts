@@ -10,6 +10,11 @@ import {
   type StoredFile,
   type UploadUrlResponse,
 } from "@/lib/validations/file";
+import {
+  userPreferencesSchema,
+  type UserPreferences,
+  type UserPreferencesUpdate,
+} from "@/lib/validations/preferences";
 
 export class ApiError extends Error {
   readonly code: string;
@@ -84,6 +89,20 @@ export function createApiClient(getToken: TokenGetter) {
   return {
     syncDevSession(): Promise<void> {
       return request<void>("/auth/session", { method: "POST" });
+    },
+
+    getMyPreferences(): Promise<UserPreferences> {
+      return request("/me/preferences", {
+        schema: userPreferencesSchema,
+      });
+    },
+
+    updateMyPreferences(payload: UserPreferencesUpdate): Promise<UserPreferences> {
+      return request("/me/preferences", {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+        schema: userPreferencesSchema,
+      });
     },
 
     listFiles(): Promise<StoredFile[]> {

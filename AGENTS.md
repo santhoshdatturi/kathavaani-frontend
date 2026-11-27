@@ -134,7 +134,7 @@ Use Zod strictly for front-end validation (form inputs, client state, URL/search
   - **Monospace (`font-mono`)**: Use `font-mono` strictly for code blocks and terminals, small uppercase "eyebrow" labels (`font-mono text-xs uppercase tracking-widest`), small technical badges/tags, and numbers/stats (`font-mono tabular-nums`).
 - **Punctuation & Separators**:
   - Avoid em-dashes (`—`). Use standard dashes, bullets, or layout spacing.
-  - Avoid colons (`:`) and semicolons (`;`) in UI labels, badges, and track headers; use `•`, commas, or dedicated badges instead.
+  - Never use colons (`:`) in UI copy, unless specifically needed (such as for time like `10:30 AM`). Avoid semicolons (`;`) in UI labels, badges, and track headers; use `•`, commas, or dedicated badges instead.
 - **Visual Alignment & Theming**:
   - Use CSS Grid (e.g., `grid grid-cols-[auto_1fr]`) to align sequential labels and values.
   - Rely exclusively on theme variables defined in `src/index.css` (`bg-background`, `text-foreground`, `bg-card`, `text-muted-foreground`, `bg-primary`, `border-border`, etc.) rather than hardcoding hex colors or generic Tailwind palette colors.

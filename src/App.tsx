@@ -1,16 +1,23 @@
 import { useEffect, useRef } from "react";
-import { useAuth, UserButton } from "@clerk/react";
-import { Loader2Icon } from "lucide-react";
+import { useAuth } from "@clerk/react";
+import { AlertCircleIcon, Loader2Icon } from "lucide-react";
 import { Link, Navigate, Route, Routes } from "react-router";
+import { AppShell } from "@/components/app-shell";
+import { BrandLogo } from "@/components/brand-logo";
+import { BrandWordmark } from "@/components/brand-wordmark";
+import { OnboardingFlow } from "@/components/onboarding-flow";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 import { useApi } from "@/hooks/use-api";
+import { usePreferences } from "@/hooks/use-preferences";
 import { AuthPage } from "@/pages/auth-page";
+import { SettingsPage } from "@/pages/settings-page";
 
 function FullscreenLoading({ label }: { label: string }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
         <span>{label}</span>
       </div>
@@ -19,32 +26,99 @@ function FullscreenLoading({ label }: { label: string }) {
 }
 
 export function HomePage({ isSignedIn = false }: { isSignedIn?: boolean }) {
-  return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="flex h-16 items-center justify-between border-b border-border px-6">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Kathavaani
-        </span>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          {isSignedIn ? (
-            <UserButton />
-          ) : (
+  const { data: preferences, isLoading, isError, refetch } = usePreferences(isSignedIn);
+
+  if (!isSignedIn) {
+    return (
+      <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <header className="flex h-14 items-center justify-between border-b border-border px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2">
+            <BrandLogo className="size-6 shrink-0" aria-hidden="true" />
+            <BrandWordmark />
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link to="/auth">
-              <Button variant="outline" size="sm">
+              <Button variant="default" size="sm">
                 Sign in
               </Button>
             </Link>
-          )}
+          </div>
+        </header>
+        <main className="flex flex-1 items-center justify-center px-4 py-8">
+          <div className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-card p-6 text-center text-card-foreground shadow-xs sm:p-8">
+            <div className="flex items-center justify-center gap-2.5">
+              <BrandLogo className="size-8 shrink-0" aria-hidden="true" />
+              <BrandWordmark className="text-xl" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="font-sans text-2xl font-bold tracking-tight">
+                Voice-first credit ledger for your shop
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Speak naturally in Telugu, Hindi, Tamil, Kannada, English, or any supported Indian
+                language to record customer credit and payments.
+              </p>
+            </div>
+            <Link to="/auth" className="block">
+              <Button size="lg" className="min-h-12 w-full rounded-xl text-base font-semibold">
+                Sign in to get started
+              </Button>
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <AppShell crumbs={[{ label: "Home" }]}>
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
+            <span>Loading preferences</span>
+          </div>
         </div>
-      </header>
-      <main className="flex flex-1 items-center justify-center px-6">
-        <div className="max-w-md space-y-2 text-center">
-          <h1 className="font-sans text-2xl font-bold tracking-tighter">Kathavaani</h1>
-          <p className="text-sm text-muted-foreground">Workspace ready.</p>
+      </AppShell>
+    );
+  }
+
+  if (isError || !preferences) {
+    return (
+      <AppShell crumbs={[{ label: "Home" }]}>
+        <div className="mx-auto flex min-h-[50vh] w-full max-w-md items-center justify-center">
+          <div className="w-full space-y-4 rounded-2xl border border-border bg-card p-6 text-center text-card-foreground shadow-xs">
+            <AlertCircleIcon className="mx-auto size-8 text-destructive" aria-hidden="true" />
+            <div className="space-y-1">
+              <h2 className="text-base font-semibold">Could not load preferences</h2>
+              <p className="text-sm text-muted-foreground">
+                Please check your connection and try again.
+              </p>
+            </div>
+            <Button onClick={() => refetch()} className="min-h-11 w-full rounded-xl">
+              Retry
+            </Button>
+          </div>
         </div>
-      </main>
-    </div>
+      </AppShell>
+    );
+  }
+
+  if (!preferences.onboarding_completed) {
+    return (
+      <AppShell crumbs={[{ label: "Setup" }]}>
+        <OnboardingFlow initialPreferences={preferences} mode="onboarding" />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell crumbs={[{ label: "Home" }]}>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <p className="text-sm text-muted-foreground">Ready for the next feature.</p>
+      </div>
+    </AppShell>
   );
 }
 
@@ -72,9 +146,19 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<HomePage isSignedIn={Boolean(isSignedIn)} />} />
-      <Route path="/auth" element={isSignedIn ? <Navigate to="/" replace /> : <AuthPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {isSignedIn ? (
+        <Route element={<WorkspaceLayout />}>
+          <Route path="/" element={<HomePage isSignedIn />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      ) : (
+        <>
+          <Route path="/" element={<HomePage isSignedIn={false} />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </>
+      )}
     </Routes>
   );
 }
