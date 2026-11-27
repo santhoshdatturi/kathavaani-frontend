@@ -1,0 +1,180 @@
+import { z } from "zod";
+import { env } from "@/lib/env";
+import { AppErrorCode, ERROR_MESSAGES, resolveSafeErrorMessage } from "@/lib/errors";
+import {
+  downloadUrlResponseSchema,
+  storedFileSchema,
+  uploadUrlResponseSchema,
+  type DownloadUrlResponse,
+  type StorageScope,
+  type StoredFile,
+  type UploadUrlResponse,
+} from "@/lib/validations/file";
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(message: string, code: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+const errorEnvelopeSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+  }),
+});
+
+export type TokenGetter = () => Promise<string | null>;
+
+export function createApiClient(getToken: TokenGetter) {
+  async function request<T>(
+    path: string,
+    options: RequestInit & { schema?: z.ZodType<T> } = {},
+  ): Promise<T> {
+    const token = await getToken();
+    const headers = new Headers(options.headers);
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    if (options.body && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(`${env.VITE_API_BASE_URL}${path}`, {
+        ...options,
+        headers,
+      });
+    } catch {
+      throw new ApiError(ERROR_MESSAGES[AppErrorCode.NETWORK_ERROR], AppErrorCode.NETWORK_ERROR, 0);
+    }
+
+    if (!response.ok) {
+      let code: string = AppErrorCode.REQUEST_FAILED;
+      try {
+        const parsed = errorEnvelopeSchema.safeParse(await response.json());
+        if (parsed.success) {
+          code = parsed.data.error.code;
+        }
+      } catch {
+        // Fallback to HTTP status mapping
+      }
+      const safeMessage = resolveSafeErrorMessage(code, response.status);
+      throw new ApiError(safeMessage, code, response.status);
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    const data: unknown = await response.json();
+    if (options.schema) {
+      return options.schema.parse(data);
+    }
+    return data as T;
+  }
+
+  return {
+    syncDevSession(): Promise<void> {
+      return request<void>("/auth/session", { method: "POST" });
+    },
+
+    listFiles(): Promise<StoredFile[]> {
+      return request("/files", {
+        schema: z.array(storedFileSchema),
+      });
+    },
+
+    createUploadUrl(payload: {
+      filename: string;
+      mimeType: string;
+      scope?: StorageScope;
+    }): Promise<UploadUrlResponse> {
+      return request("/files/upload-url", {
+        method: "POST",
+        body: JSON.stringify({
+          filename: payload.filename,
+          mime_type: payload.mimeType,
+          scope: payload.scope ?? "uploads",
+        }),
+        schema: uploadUrlResponseSchema,
+      });
+    },
+
+    getDownloadUrl(fileId: string): Promise<DownloadUrlResponse> {
+      return request(`/files/${fileId}/download-url`, {
+        schema: downloadUrlResponseSchema,
+      });
+    },
+
+    deleteFile(fileId: string): Promise<void> {
+      return request<void>(`/files/${fileId}`, { method: "DELETE" });
+    },
+  };
+}
+
+function buildSafeApiError(code: string, status: number): ApiError {
+  return new ApiError(resolveSafeErrorMessage(code, status), code, status);
+}
+
+function mapUploadStatusError(status: number): ApiError {
+  if (status === 403) {
+    return buildSafeApiError(AppErrorCode.UPLOAD_FORBIDDEN, status);
+  }
+  if (status === 413) {
+    return buildSafeApiError(AppErrorCode.FILE_TOO_LARGE, status);
+  }
+  if (status >= 500) {
+    return buildSafeApiError(AppErrorCode.STORAGE_UNAVAILABLE, status);
+  }
+  return buildSafeApiError(AppErrorCode.UPLOAD_FAILED, status);
+}
+
+export function uploadFileToPresignedUrl(
+  uploadUrl: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+  contentType?: string,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", uploadUrl, true);
+    xhr.timeout = 120_000;
+    xhr.setRequestHeader("Content-Type", contentType || file.type || "application/octet-stream");
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0 && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve();
+      } else {
+        reject(mapUploadStatusError(xhr.status));
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(buildSafeApiError(AppErrorCode.NETWORK_ERROR, 0));
+    };
+
+    xhr.ontimeout = () => {
+      reject(buildSafeApiError(AppErrorCode.UPLOAD_TIMEOUT, 0));
+    };
+
+    xhr.onabort = () => {
+      reject(buildSafeApiError(AppErrorCode.UPLOAD_ABORTED, 0));
+    };
+
+    xhr.send(file);
+  });
+}

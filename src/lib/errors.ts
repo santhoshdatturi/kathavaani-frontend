@@ -9,18 +9,28 @@ export const AppErrorCode = {
   VALIDATION_FAILED: "validation_failed",
   INVALID_REQUEST: "invalid_request",
   CONFLICT: "conflict",
+  FILENAME_REQUIRED: "filename_required",
+  INVALID_FILE_STATE: "invalid_file_state",
 
   // Resources
   NOT_FOUND: "not_found",
   USER_NOT_FOUND: "user_not_found",
+  FILE_NOT_FOUND: "file_not_found",
 
   // Infrastructure & Dependencies
   DEPENDENCY_UNAVAILABLE: "dependency_unavailable",
   EXTERNAL_SERVICE_FAILED: "external_service_failed",
+  STORAGE_UNAVAILABLE: "storage_unavailable",
+  STORAGE_OPERATION_FAILED: "storage_operation_failed",
   INTERNAL_OPERATION_FAILED: "internal_operation_failed",
 
-  // Client Transport
+  // Client Transport & Direct Upload
   NETWORK_ERROR: "network_error",
+  UPLOAD_TIMEOUT: "upload_timeout",
+  UPLOAD_ABORTED: "upload_aborted",
+  UPLOAD_FORBIDDEN: "upload_forbidden",
+  FILE_TOO_LARGE: "file_too_large",
+  UPLOAD_FAILED: "upload_failed",
   REQUEST_FAILED: "request_failed",
 } as const;
 
@@ -36,19 +46,35 @@ export const ERROR_MESSAGES: Record<KnownAppErrorCode, string> = {
   [AppErrorCode.VALIDATION_FAILED]: "Please check the entered details and try again.",
   [AppErrorCode.INVALID_REQUEST]: "The request could not be processed. Please try again.",
   [AppErrorCode.CONFLICT]: "This request conflicts with existing data. Refresh and try again.",
+  [AppErrorCode.FILENAME_REQUIRED]: "Please choose a valid file before uploading.",
+  [AppErrorCode.INVALID_FILE_STATE]:
+    "This uploaded file is unavailable or has already been linked.",
 
   [AppErrorCode.NOT_FOUND]: "The requested item could not be found.",
   [AppErrorCode.USER_NOT_FOUND]: "The requested account could not be found.",
+  [AppErrorCode.FILE_NOT_FOUND]: "The requested document could not be found.",
 
   [AppErrorCode.DEPENDENCY_UNAVAILABLE]:
     "A connected service is temporarily unavailable. Please try again shortly.",
   [AppErrorCode.EXTERNAL_SERVICE_FAILED]:
     "Could not communicate with an external service. Please try again shortly.",
+  [AppErrorCode.STORAGE_UNAVAILABLE]:
+    "File storage is temporarily unavailable. Please try again in a moment.",
+  [AppErrorCode.STORAGE_OPERATION_FAILED]:
+    "Could not complete the file storage request. Please try again.",
   [AppErrorCode.INTERNAL_OPERATION_FAILED]:
     "Something went wrong on our side. Please try again later.",
 
   [AppErrorCode.NETWORK_ERROR]:
     "Unable to complete the request right now. Check your internet connection and try again.",
+  [AppErrorCode.UPLOAD_TIMEOUT]:
+    "The upload took too long and timed out. Please check your connection and try again.",
+  [AppErrorCode.UPLOAD_ABORTED]: "The file upload was cancelled.",
+  [AppErrorCode.UPLOAD_FORBIDDEN]:
+    "Your upload session expired or could not be authorized. Please try uploading again.",
+  [AppErrorCode.FILE_TOO_LARGE]:
+    "This file exceeds the maximum allowed size. Please upload a smaller file.",
+  [AppErrorCode.UPLOAD_FAILED]: "Could not finish uploading the file. Please try again.",
   [AppErrorCode.REQUEST_FAILED]: "Something went wrong. Please try again.",
 };
 
@@ -58,6 +84,7 @@ const HTTP_STATUS_MESSAGES: Record<number, string> = {
   403: ERROR_MESSAGES[AppErrorCode.FORBIDDEN],
   404: ERROR_MESSAGES[AppErrorCode.NOT_FOUND],
   409: ERROR_MESSAGES[AppErrorCode.CONFLICT],
+  413: ERROR_MESSAGES[AppErrorCode.FILE_TOO_LARGE],
   422: ERROR_MESSAGES[AppErrorCode.VALIDATION_FAILED],
   429: "Too many requests right now. Please wait a moment and try again.",
   500: ERROR_MESSAGES[AppErrorCode.INTERNAL_OPERATION_FAILED],
