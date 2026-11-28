@@ -2,6 +2,14 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { AppErrorCode, ERROR_MESSAGES, resolveSafeErrorMessage } from "@/lib/errors";
 import {
+  customerSchema,
+  entityResolutionResultSchema,
+  type Customer,
+  type CustomerCreatePayload,
+  type CustomerUpdatePayload,
+  type EntityResolutionResult,
+} from "@/lib/validations/customer";
+import {
   downloadUrlResponseSchema,
   storedFileSchema,
   uploadUrlResponseSchema,
@@ -102,6 +110,59 @@ export function createApiClient(getToken: TokenGetter) {
         method: "PATCH",
         body: JSON.stringify(payload),
         schema: userPreferencesSchema,
+      });
+    },
+
+    listCustomers(query?: string): Promise<Customer[]> {
+      const params = new URLSearchParams();
+      if (query && query.trim()) {
+        params.set("q", query.trim());
+      }
+      const qs = params.toString();
+      return request(`/customers${qs ? `?${qs}` : ""}`, {
+        schema: z.array(customerSchema),
+      });
+    },
+
+    getCustomer(customerId: string): Promise<Customer> {
+      return request(`/customers/${customerId}`, {
+        schema: customerSchema,
+      });
+    },
+
+    createCustomer(payload: CustomerCreatePayload): Promise<Customer> {
+      return request("/customers", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        schema: customerSchema,
+      });
+    },
+
+    updateCustomer(customerId: string, payload: CustomerUpdatePayload): Promise<Customer> {
+      return request(`/customers/${customerId}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+        schema: customerSchema,
+      });
+    },
+
+    addCustomerAlias(customerId: string, alias: string): Promise<Customer> {
+      return request(`/customers/${customerId}/aliases`, {
+        method: "POST",
+        body: JSON.stringify({ alias }),
+        schema: customerSchema,
+      });
+    },
+
+    archiveCustomer(customerId: string): Promise<void> {
+      return request<void>(`/customers/${customerId}`, { method: "DELETE" });
+    },
+
+    resolveCustomer(query: string): Promise<EntityResolutionResult> {
+      return request("/customers/resolve", {
+        method: "POST",
+        body: JSON.stringify({ query }),
+        schema: entityResolutionResultSchema,
       });
     },
 

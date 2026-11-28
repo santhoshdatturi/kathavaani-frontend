@@ -12,10 +12,11 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
   - Voice recording consent toggle during onboarding (and editable later in Preferences).
   - Persist preferences to backend and gate main workspace on `onboarding_completed`.
 
-- [ ] **2. Customer Profiles, Photos & Disambiguation UI**
-  - Simple, high-contrast shopkeeper interface with customer search, customer list, and customer profile view showing a clear current balance.
+- [x] **2. Customer Profiles, Photos & Disambiguation UI**
+  - Two modes:
+    1. **Manual**: Search customers, tap a result to open their profile, and edit/update directly by `customer_id`.
+    2. **AI Voice**: AI resolves by name/alias/phone or returns matching candidates for the shopkeeper to tap when ambiguous.
   - Optional customer photo upload/display to distinguish people with similar names.
-  - Disambiguation picker when multiple customers match a name (showing distinguishing details & balances, and allowing tap or voice selection).
 
 - [ ] **3. Large Microphone Controls, Live Listening & Web Speech Readback**
   - Large, accessible microphone button for voice commands + clear listening/processing indicator.

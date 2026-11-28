@@ -5,6 +5,7 @@ import { Link, Navigate, Route, Routes } from "react-router";
 import { AppShell } from "@/components/app-shell";
 import { BrandLogo } from "@/components/brand-logo";
 import { BrandWordmark } from "@/components/brand-wordmark";
+import { CustomersView } from "@/components/customers-view";
 import { OnboardingFlow } from "@/components/onboarding-flow";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { WorkspaceLayout } from "@/components/workspace-layout";
 import { useApi } from "@/hooks/use-api";
 import { usePreferences } from "@/hooks/use-preferences";
 import { AuthPage } from "@/pages/auth-page";
+import { CustomerDetailPage } from "@/pages/customer-detail-page";
 import { SettingsPage } from "@/pages/settings-page";
 
 function FullscreenLoading({ label }: { label: string }) {
@@ -113,13 +115,7 @@ export function HomePage({ isSignedIn = false }: { isSignedIn?: boolean }) {
     );
   }
 
-  return (
-    <AppShell crumbs={[{ label: "Home" }]}>
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <p className="text-sm text-muted-foreground">Ready for the next feature.</p>
-      </div>
-    </AppShell>
-  );
+  return <CustomersView />;
 }
 
 function App() {
@@ -149,6 +145,7 @@ function App() {
       {isSignedIn ? (
         <Route element={<WorkspaceLayout />}>
           <Route path="/" element={<HomePage isSignedIn />} />
+          <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

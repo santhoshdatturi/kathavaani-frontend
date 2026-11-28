@@ -59,7 +59,8 @@ export function AppSidebar() {
             <SidebarMenu>
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.to;
+                const isActive =
+                  pathname === item.to || (item.to === "/" && pathname.startsWith("/customers/"));
                 return (
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
