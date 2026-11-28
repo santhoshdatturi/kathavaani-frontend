@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import {
   AlertCircleIcon,
   ArrowDownLeftIcon,
-  ArrowUpRightIcon,
   Loader2Icon,
   PlusIcon,
   SearchIcon,
@@ -161,15 +160,16 @@ export function CustomersView() {
                       <ArrowDownLeftIcon className="size-4 text-primary" aria-hidden="true" />
                     )}
                     {isOutgoing && (
-                      <ArrowUpRightIcon className="size-4 text-destructive" aria-hidden="true" />
+                      <span
+                        className="font-mono text-base font-bold text-destructive"
+                        aria-hidden="true"
+                      >
+                        -
+                      </span>
                     )}
                     <p
                       className={`font-mono text-base font-bold tabular-nums ${
-                        isIncoming
-                          ? "text-primary"
-                          : isOutgoing
-                            ? "text-destructive"
-                            : "text-muted-foreground"
+                        isIncoming || isOutgoing ? "text-foreground" : "text-muted-foreground"
                       }`}
                     >
                       {formatINR(Math.abs(balanceNum))}

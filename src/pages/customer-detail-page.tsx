@@ -7,27 +7,43 @@ import {
   Loader2Icon,
   PencilIcon,
   PhoneIcon,
-  TagIcon,
+  ReceiptTextIcon,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
+import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import { Button } from "@/components/ui/button";
+import { VoiceNotePlayer } from "@/components/voice-note-player";
 import { useArchiveCustomer, useCustomer } from "@/hooks/use-customers";
+import { useTransactions } from "@/hooks/use-transactions";
 import { formatINR } from "@/lib/format";
+import type { TransactionType } from "@/lib/validations/transaction";
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 export function CustomerDetailPage() {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+  const [txDialogState, setTxDialogState] = useState<{
+    open: boolean;
+    defaultType: TransactionType;
+  }>({ open: false, defaultType: "credit_given" });
 
   const archiveDialogRef = useRef<HTMLDialogElement>(null);
   const archiveTitleId = useId();
 
   const { data: customer, isLoading, isError, refetch } = useCustomer(customerId);
+  const { data: transactions = [], isLoading: isTxLoading } = useTransactions(customerId);
   const archiveCustomer = useArchiveCustomer();
 
   useEffect(() => {
@@ -130,42 +146,58 @@ export function CustomerDetailPage() {
     >
       <div className="space-y-5">
         <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-4">
-              <CustomerAvatar name={customer.name} photoFileId={customer.photo_file_id} size="lg" />
-              <div className="min-w-0 space-y-1">
-                <h1 className="truncate font-sans text-xl font-bold tracking-tight sm:text-2xl">
-                  {customer.name}
-                </h1>
-                {customer.phone && (
-                  <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <PhoneIcon className="size-3.5" aria-hidden="true" />
-                    <span>{customer.phone}</span>
-                  </p>
-                )}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <div className="flex min-w-0 items-center gap-4">
+                <CustomerAvatar
+                  name={customer.name}
+                  photoFileId={customer.photo_file_id}
+                  size="lg"
+                />
+                <div className="min-w-0 space-y-1">
+                  <h1 className="truncate font-sans text-xl font-bold tracking-tight sm:text-2xl">
+                    {customer.name}
+                  </h1>
+                  {customer.phone && (
+                    <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <PhoneIcon className="size-3.5" aria-hidden="true" />
+                      <span>{customer.phone}</span>
+                    </p>
+                  )}
+                </div>
               </div>
+
+              {customer.aliases.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {customer.aliases.map((alias) => (
+                    <span
+                      key={alias}
+                      className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+                    >
+                      {alias}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="text-right">
+            <div className="shrink-0 text-right">
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 Current balance
               </p>
-              <div className="mt-0.5 flex items-center justify-end gap-1.5">
+              <div className="mt-1 flex items-center justify-end gap-2">
                 {isIncoming && (
-                  <ArrowDownLeftIcon className="size-5 text-primary" aria-hidden="true" />
+                  <ArrowDownLeftIcon className="size-7 text-primary sm:size-8" aria-hidden="true" />
                 )}
                 {isOutgoing && (
-                  <ArrowUpRightIcon className="size-5 text-destructive" aria-hidden="true" />
+                  <span
+                    className="font-mono text-4xl leading-none font-bold text-destructive sm:text-5xl"
+                    aria-hidden="true"
+                  >
+                    -
+                  </span>
                 )}
-                <p
-                  className={`font-mono text-2xl font-bold tabular-nums ${
-                    isIncoming
-                      ? "text-primary"
-                      : isOutgoing
-                        ? "text-destructive"
-                        : "text-foreground"
-                  }`}
-                >
+                <p className="font-mono text-4xl leading-none font-bold tabular-nums text-foreground sm:text-5xl">
                   {formatINR(Math.abs(balanceNum))}
                 </p>
               </div>
@@ -177,32 +209,108 @@ export function CustomerDetailPage() {
               {customer.notes}
             </p>
           )}
+
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setTxDialogState({ open: true, defaultType: "credit_given" })}
+              className="min-h-12 gap-2 rounded-xl font-semibold"
+            >
+              <ArrowUpRightIcon className="size-4 text-destructive" aria-hidden="true" />
+              <span>Add credit</span>
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setTxDialogState({ open: true, defaultType: "payment_received" })}
+              className="min-h-12 gap-2 rounded-xl font-semibold"
+            >
+              <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
+              <span>Record payment</span>
+            </Button>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xs sm:p-6">
           <div className="flex items-center gap-2">
-            <TagIcon className="size-4 text-primary" aria-hidden="true" />
-            <h2 className="font-sans text-base font-semibold">Nicknames & landmarks</h2>
+            <ReceiptTextIcon className="size-4 text-primary" aria-hidden="true" />
+            <h2 className="font-sans text-base font-semibold">Transactions</h2>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {customer.aliases.length === 0 ? (
-              <span className="text-xs text-muted-foreground">No aliases added yet</span>
-            ) : (
-              customer.aliases.map((alias) => (
-                <span
-                  key={alias}
-                  className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground"
-                >
-                  {alias}
-                </span>
-              ))
-            )}
-          </div>
+          {isTxLoading ? (
+            <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
+              <span>Loading transactions</span>
+            </div>
+          ) : transactions.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">No transactions recorded yet.</p>
+          ) : (
+            <div className="mt-4 divide-y divide-border">
+              {transactions.map((tx) => {
+                const isCredit = tx.type === "credit_given";
+                return (
+                  <div key={tx.id} className="flex items-start justify-between gap-3 py-3.5">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <div
+                        className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${
+                          isCredit
+                            ? "bg-destructive/10 text-destructive"
+                            : "bg-primary/10 text-primary"
+                        }`}
+                      >
+                        {isCredit ? (
+                          <ArrowUpRightIcon className="size-4" aria-hidden="true" />
+                        ) : (
+                          <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground">
+                          {isCredit ? "Credit given" : "Payment received"}
+                        </p>
+                        {tx.note && (
+                          <p className="mt-0.5 break-words text-xs text-muted-foreground">
+                            {tx.note}
+                          </p>
+                        )}
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          {dateTimeFormatter.format(new Date(tx.created_at))}
+                        </p>
+                        {tx.audio_file_id && (
+                          <VoiceNotePlayer fileId={tx.audio_file_id} className="mt-2" />
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p
+                        className={`font-mono text-sm font-bold tabular-nums ${
+                          isCredit ? "text-destructive" : "text-primary"
+                        }`}
+                      >
+                        {formatINR(tx.amount)}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+                        Bal {formatINR(tx.balance_after)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
       <CustomerFormDialog open={isEditOpen} onOpenChange={setIsEditOpen} customer={customer} />
+
+      <TransactionFormDialog
+        open={txDialogState.open}
+        onOpenChange={(open) => setTxDialogState((prev) => ({ ...prev, open }))}
+        customerId={customer.id}
+        customerName={customer.name}
+        defaultType={txDialogState.defaultType}
+      />
 
       <dialog
         ref={archiveDialogRef}

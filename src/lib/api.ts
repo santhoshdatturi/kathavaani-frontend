@@ -10,6 +10,11 @@ import {
   type EntityResolutionResult,
 } from "@/lib/validations/customer";
 import {
+  transactionSchema,
+  type Transaction,
+  type TransactionCreatePayload,
+} from "@/lib/validations/transaction";
+import {
   downloadUrlResponseSchema,
   storedFileSchema,
   uploadUrlResponseSchema,
@@ -163,6 +168,25 @@ export function createApiClient(getToken: TokenGetter) {
         method: "POST",
         body: JSON.stringify({ query }),
         schema: entityResolutionResultSchema,
+      });
+    },
+
+    listTransactions(customerId?: string): Promise<Transaction[]> {
+      const params = new URLSearchParams();
+      if (customerId) {
+        params.set("customer_id", customerId);
+      }
+      const qs = params.toString();
+      return request(`/transactions${qs ? `?${qs}` : ""}`, {
+        schema: z.array(transactionSchema),
+      });
+    },
+
+    createTransaction(payload: TransactionCreatePayload): Promise<Transaction> {
+      return request("/transactions", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        schema: transactionSchema,
       });
     },
 

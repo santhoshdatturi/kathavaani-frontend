@@ -18,16 +18,14 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
     2. **AI Voice**: AI resolves by name/alias/phone or returns matching candidates for the shopkeeper to tap when ambiguous.
   - Optional customer photo upload/display to distinguish people with similar names.
 
-- [ ] **3. Large Microphone Controls, Live Listening & Web Speech Readback**
-  - Large, accessible microphone button for voice commands + clear listening/processing indicator.
-  - Safe failure states: unclear speech -> ask to repeat or enter amount manually; network/AI failure -> explain and offer retry or manual entry.
-  - Browser Web Speech API (`speechSynthesis`) readback of concise confirmations and new balances in the shopkeeper's preferred language.
+- [x] **3. Manual Customer Transactions & Audio Note**
+  - Record manual credit given and payment received entries from a customer's profile with `idempotency_key` duplicate prevention.
+  - Optional recorded audio note uploaded to S3 and playable inline in the transaction history.
 
-- [ ] **4. Command Preview & Confirm-Before-Save Flow**
-  - Display recognized transcript, customer, amount, and transaction type; highlight uncertain/ambiguous words.
-  - Explicit "Save this transaction?" confirmation card (never show as saved until backend confirms).
-  - Per-proposal `idempotency_key` + disabled/loading states to prevent duplicate submissions from repeated taps or retries.
-  - Voice-driven customer creation ("Create customer Ramesh Kumar" -> prompt for identifying detail -> create & show profile) and in-profile commands ("How much does Ramesh owe?", "Ramesh paid 100").
+- [ ] **4. Gemini Multimodal Voice Pipeline & Confirm-Before-Save**
+  - Large, accessible microphone button with listening indicator and safe failure/retry/manual-entry fallbacks.
+  - Display recognized transcript, customer, amount, and transaction type; highlight uncertain words and require explicit confirmation before saving.
+  - Browser Web Speech API (`speechSynthesis`) readback of confirmations and new balances in the shopkeeper's preferred language.
 
 ---
 
