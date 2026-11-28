@@ -13,6 +13,7 @@ import {
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CustomerAvatar } from "@/components/customer-avatar";
 import { VoiceNotePlayer } from "@/components/voice-note-player";
 import { useApi } from "@/hooks/use-api";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
@@ -30,7 +31,12 @@ interface TransactionFormDialogProps {
   onOpenChange: (open: boolean) => void;
   customerId: string;
   customerName: string;
+  customerPhotoFileId?: string | null;
   defaultType?: TransactionType;
+  initialAmount?: string;
+  initialAudioBlob?: Blob | null;
+  initialAudioUrl?: string | null;
+  initialAudioDurationSeconds?: number;
 }
 
 const LIVE_BARS = [0.45, 0.85, 0.65, 1.0, 0.7, 0.9, 0.5] as const;
@@ -46,7 +52,12 @@ export function TransactionFormDialog({
   onOpenChange,
   customerId,
   customerName,
+  customerPhotoFileId = null,
   defaultType = "credit_given",
+  initialAmount = "",
+  initialAudioBlob = null,
+  initialAudioUrl = null,
+  initialAudioDurationSeconds = 0,
 }: TransactionFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -71,6 +82,17 @@ export function TransactionFormDialog({
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+  const [isPrefilledCleared, setIsPrefilledCleared] = useState(false);
+
+  const activePrefilledBlob = isPrefilledCleared ? null : initialAudioBlob;
+  const activePrefilledUrl = isPrefilledCleared ? null : initialAudioUrl;
+  const effectiveAudioBlob = audioBlob ?? activePrefilledBlob ?? null;
+  const effectiveAudioUrl = audioUrl ?? activePrefilledUrl ?? null;
+  const effectiveDurationSeconds = audioUrl
+    ? durationSeconds
+    : activePrefilledUrl
+      ? initialAudioDurationSeconds
+      : 0;
 
   const {
     register,
@@ -99,7 +121,7 @@ export function TransactionFormDialog({
     if (open && !dialog.open) {
       reset({
         type: defaultType,
-        amount: "",
+        amount: initialAmount,
         note: "",
       });
       setIdempotencyKey(crypto.randomUUID());
@@ -112,7 +134,7 @@ export function TransactionFormDialog({
       }
       dialog.close();
     }
-  }, [clearRecording, defaultType, isRecording, open, reset, stopRecording]);
+  }, [clearRecording, defaultType, initialAmount, isRecording, open, reset, stopRecording]);
 
   function handleDialogClose() {
     const dialog = dialogRef.current;
@@ -122,6 +144,7 @@ export function TransactionFormDialog({
     if (isRecording) {
       stopRecording();
     }
+    setIsPrefilledCleared(false);
     onOpenChange(false);
   }
 
@@ -134,12 +157,12 @@ export function TransactionFormDialog({
     setUploadError(null);
     let audioFileId: string | null = null;
 
-    if (audioBlob) {
+    if (effectiveAudioBlob) {
       setIsUploadingAudio(true);
       try {
-        const mimeType = audioBlob.type || "audio/webm";
+        const mimeType = effectiveAudioBlob.type || "audio/webm";
         const ext = mimeType.includes("mp4") ? "m4a" : "webm";
-        const file = new File([audioBlob], `audio-note-${idempotencyKey}.${ext}`, {
+        const file = new File([effectiveAudioBlob], `audio-note-${idempotencyKey}.${ext}`, {
           type: mimeType,
         });
         const upload = await api.createUploadUrl({
@@ -186,16 +209,22 @@ export function TransactionFormDialog({
     >
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-              isCredit ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
-            }`}
-          >
-            {isCredit ? (
-              <ArrowUpRightIcon className="size-4" aria-hidden="true" />
-            ) : (
-              <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
-            )}
+          <div className="relative shrink-0">
+            <CustomerAvatar name={customerName} photoFileId={customerPhotoFileId} />
+            <span
+              className={`absolute -right-0.5 -bottom-0.5 flex size-4.5 items-center justify-center rounded-full border border-card ${
+                isCredit
+                  ? "bg-destructive text-primary-foreground"
+                  : "bg-primary text-primary-foreground"
+              }`}
+              aria-hidden="true"
+            >
+              {isCredit ? (
+                <ArrowUpRightIcon className="size-2.5" />
+              ) : (
+                <ArrowDownLeftIcon className="size-2.5" />
+              )}
+            </span>
           </div>
           <div className="min-w-0">
             <h1 id={titleId} className="truncate font-sans text-lg font-bold tracking-tight">
@@ -279,11 +308,11 @@ export function TransactionFormDialog({
                   <span>Stop</span>
                 </Button>
               </>
-            ) : audioUrl ? (
+            ) : effectiveAudioUrl ? (
               <>
                 <VoiceNotePlayer
-                  src={audioUrl}
-                  initialDurationSeconds={durationSeconds}
+                  src={effectiveAudioUrl}
+                  initialDurationSeconds={effectiveDurationSeconds}
                   className="h-8 max-w-none flex-1 border-0 bg-transparent py-0 pr-1 pl-0"
                 />
                 <Button
@@ -291,7 +320,10 @@ export function TransactionFormDialog({
                   variant="ghost"
                   size="icon"
                   aria-label="Remove audio note"
-                  onClick={clearRecording}
+                  onClick={() => {
+                    clearRecording();
+                    setIsPrefilledCleared(true);
+                  }}
                   className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
                 >
                   <Trash2Icon className="size-4" aria-hidden="true" />

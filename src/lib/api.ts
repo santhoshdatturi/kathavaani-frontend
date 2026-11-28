@@ -15,6 +15,12 @@ import {
   type TransactionCreatePayload,
 } from "@/lib/validations/transaction";
 import {
+  voiceCustomerExtractionSchema,
+  voiceHomeResponseSchema,
+  type VoiceCustomerExtraction,
+  type VoiceHomeResponse,
+} from "@/lib/validations/voice";
+import {
   downloadUrlResponseSchema,
   storedFileSchema,
   uploadUrlResponseSchema,
@@ -60,7 +66,7 @@ export function createApiClient(getToken: TokenGetter) {
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
-    if (options.body && !headers.has("Content-Type")) {
+    if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
 
@@ -187,6 +193,26 @@ export function createApiClient(getToken: TokenGetter) {
         method: "POST",
         body: JSON.stringify(payload),
         schema: transactionSchema,
+      });
+    },
+
+    extractCustomerVoice(customerId: string, audio: File): Promise<VoiceCustomerExtraction> {
+      const formData = new FormData();
+      formData.append("audio", audio);
+      return request(`/voice/${customerId}`, {
+        method: "POST",
+        body: formData,
+        schema: voiceCustomerExtractionSchema,
+      });
+    },
+
+    extractHomeVoice(audio: File): Promise<VoiceHomeResponse> {
+      const formData = new FormData();
+      formData.append("audio", audio);
+      return request("/voice", {
+        method: "POST",
+        body: formData,
+        schema: voiceHomeResponseSchema,
       });
     },
 

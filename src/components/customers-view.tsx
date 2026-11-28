@@ -8,17 +8,69 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { Link } from "react-router";
+import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { CustomerAvatar } from "@/components/customer-avatar";
+import { CustomerDisambiguationDialog } from "@/components/customer-disambiguation-dialog";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
+import {
+  FloatingVoiceButton,
+  type HomeVoiceExtractionPayload,
+} from "@/components/floating-voice-button";
+import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import { Button } from "@/components/ui/button";
 import { useCustomers } from "@/hooks/use-customers";
 import { formatINR } from "@/lib/format";
+import type { Customer } from "@/lib/validations/customer";
+import type { TransactionType } from "@/lib/validations/transaction";
 
 export function CustomersView() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [pendingVoice, setPendingVoice] = useState<HomeVoiceExtractionPayload | null>(null);
+  const [isDisambigOpen, setIsDisambigOpen] = useState(false);
+  const [txDialogState, setTxDialogState] = useState<{
+    open: boolean;
+    customer: Customer | null;
+    defaultType: TransactionType;
+    initialAmount?: string;
+    initialAudioBlob?: Blob | null;
+    initialAudioUrl?: string | null;
+    initialAudioDurationSeconds?: number;
+  }>({ open: false, customer: null, defaultType: "credit_given" });
   const searchInputId = useId();
+
+  function openTransactionForCustomer(customer: Customer, payload: HomeVoiceExtractionPayload) {
+    if (payload.type === null || payload.amount === null) {
+      toast.info("Check transaction type and amount before saving");
+    }
+    setTxDialogState({
+      open: true,
+      customer,
+      defaultType: payload.type ?? "credit_given",
+      initialAmount: payload.amount ?? "",
+      initialAudioBlob: payload.audioBlob,
+      initialAudioUrl: payload.audioUrl,
+      initialAudioDurationSeconds: payload.durationSeconds,
+    });
+  }
+
+  function handleHomeVoiceExtracted(payload: HomeVoiceExtractionPayload) {
+    const { resolution, customerQuery } = payload;
+    if (resolution.status === "matched" && resolution.customer) {
+      openTransactionForCustomer(resolution.customer, payload);
+      return;
+    }
+    if (resolution.status === "ambiguous" && resolution.candidates.length > 0) {
+      setPendingVoice(payload);
+      setIsDisambigOpen(true);
+      return;
+    }
+    if (customerQuery) {
+      setSearchQuery(customerQuery);
+    }
+    toast.error("Customer not found. Select or add the customer first.");
+  }
 
   const { data: customers = [], isLoading, isError, refetch } = useCustomers(searchQuery, true);
 
@@ -151,7 +203,7 @@ export function CustomersView() {
                         {customer.name}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {customer.aliases[0] ?? customer.phone ?? "No phone or alias"}
+                        {customer.phone ?? customer.aliases[0] ?? "No phone or alias"}
                       </p>
                     </div>
                   </div>
@@ -183,6 +235,38 @@ export function CustomersView() {
       </div>
 
       <CustomerFormDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+
+      <CustomerDisambiguationDialog
+        open={isDisambigOpen}
+        onOpenChange={setIsDisambigOpen}
+        candidates={pendingVoice?.resolution.candidates ?? []}
+        query={pendingVoice?.customerQuery ?? null}
+        onSelect={(customer) => {
+          if (pendingVoice) {
+            openTransactionForCustomer(customer, pendingVoice);
+          }
+        }}
+      />
+
+      {txDialogState.customer && (
+        <TransactionFormDialog
+          open={txDialogState.open}
+          onOpenChange={(open) => setTxDialogState((prev) => ({ ...prev, open }))}
+          customerId={txDialogState.customer.id}
+          customerName={txDialogState.customer.name}
+          customerPhotoFileId={txDialogState.customer.photo_file_id}
+          defaultType={txDialogState.defaultType}
+          initialAmount={txDialogState.initialAmount}
+          initialAudioBlob={txDialogState.initialAudioBlob}
+          initialAudioUrl={txDialogState.initialAudioUrl}
+          initialAudioDurationSeconds={txDialogState.initialAudioDurationSeconds}
+        />
+      )}
+
+      <FloatingVoiceButton
+        disabled={isCreateOpen || isDisambigOpen || txDialogState.open}
+        onHomeExtracted={handleHomeVoiceExtracted}
+      />
     </AppShell>
   );
 }

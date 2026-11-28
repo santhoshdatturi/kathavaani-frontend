@@ -1,0 +1,205 @@
+import { useEffect, useRef } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Loader2Icon, MicIcon, SquareIcon, XIcon } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useApi } from "@/hooks/use-api";
+import { useAudioRecorder } from "@/hooks/use-audio-recorder";
+import { ApiError } from "@/lib/api";
+import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
+import type { EntityResolutionResult } from "@/lib/validations/customer";
+import type { TransactionType } from "@/lib/validations/transaction";
+import type { VoiceAction } from "@/lib/validations/voice";
+
+export interface VoiceExtractionPayload {
+  action: VoiceAction;
+  type: TransactionType | null;
+  amount: string | null;
+  audioBlob: Blob;
+  audioUrl: string;
+  durationSeconds: number;
+}
+
+export interface HomeVoiceExtractionPayload extends VoiceExtractionPayload {
+  customerQuery: string | null;
+  resolution: EntityResolutionResult;
+}
+
+interface FloatingVoiceButtonProps {
+  customerId?: string;
+  disabled?: boolean;
+  onExtracted?: (payload: VoiceExtractionPayload) => void;
+  onHomeExtracted?: (payload: HomeVoiceExtractionPayload) => void;
+}
+
+const LIVE_BARS = [0.45, 0.85, 0.65, 1.0, 0.7] as const;
+
+function formatTimer(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+export function FloatingVoiceButton({
+  customerId,
+  disabled = false,
+  onExtracted,
+  onHomeExtracted,
+}: FloatingVoiceButtonProps) {
+  const api = useApi();
+  const {
+    isRecording,
+    durationSeconds,
+    audioLevel,
+    audioBlob,
+    audioUrl,
+    recorderError,
+    startRecording,
+    stopRecording,
+    clearRecording,
+  } = useAudioRecorder();
+
+  const awaitingBlobRef = useRef(false);
+
+  const extractMutation = useMutation({
+    mutationFn: async (input: { blob: Blob; url: string; duration: number }) => {
+      const mimeType = input.blob.type || "audio/webm";
+      const ext = mimeType.includes("mp4") ? "m4a" : "webm";
+      const file = new File([input.blob], `voice-cmd.${ext}`, { type: mimeType });
+      if (customerId) {
+        const result = await api.extractCustomerVoice(customerId, file);
+        return { kind: "customer" as const, result, ...input };
+      }
+      const homeResult = await api.extractHomeVoice(file);
+      return { kind: "home" as const, result: homeResult, ...input };
+    },
+    onSuccess: (payload) => {
+      if (payload.kind === "customer") {
+        onExtracted?.({
+          action: payload.result.action,
+          type: payload.result.transaction?.type ?? null,
+          amount: payload.result.transaction?.amount ?? null,
+          audioBlob: payload.blob,
+          audioUrl: payload.url,
+          durationSeconds: payload.duration,
+        });
+        return;
+      }
+      onHomeExtracted?.({
+        action: payload.result.action,
+        type: payload.result.transaction?.type ?? null,
+        amount: payload.result.transaction?.amount ?? null,
+        customerQuery: payload.result.customer_query,
+        resolution: payload.result.resolution,
+        audioBlob: payload.blob,
+        audioUrl: payload.url,
+        durationSeconds: payload.duration,
+      });
+    },
+    onError: (error: unknown) => {
+      const message =
+        error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.REQUEST_FAILED];
+      toast.error(message);
+      clearRecording();
+    },
+  });
+
+  useEffect(() => {
+    if (recorderError) {
+      toast.error(recorderError);
+    }
+  }, [recorderError]);
+
+  useEffect(() => {
+    if (!awaitingBlobRef.current || !audioBlob || !audioUrl) {
+      return;
+    }
+    awaitingBlobRef.current = false;
+    extractMutation.mutate({ blob: audioBlob, url: audioUrl, duration: durationSeconds });
+  }, [audioBlob, audioUrl, durationSeconds, extractMutation]);
+
+  function handleStart() {
+    clearRecording();
+    awaitingBlobRef.current = false;
+    void startRecording();
+  }
+
+  function handleStop() {
+    awaitingBlobRef.current = true;
+    stopRecording();
+  }
+
+  function handleCancel() {
+    awaitingBlobRef.current = false;
+    stopRecording();
+    clearRecording();
+  }
+
+  if (extractMutation.isPending) {
+    return (
+      <div className="fixed right-5 bottom-5 z-30 flex h-14 items-center gap-2.5 rounded-full border border-border bg-card px-5 text-card-foreground shadow-lg sm:right-8 sm:bottom-8">
+        <Loader2Icon className="size-5 animate-spin text-primary" aria-hidden="true" />
+        <span className="text-sm font-semibold">Analyzing</span>
+      </div>
+    );
+  }
+
+  if (isRecording) {
+    return (
+      <div className="fixed right-5 bottom-5 z-30 flex items-center gap-2.5 sm:right-8 sm:bottom-8">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label="Cancel recording"
+          onClick={handleCancel}
+          className="size-14 shrink-0 rounded-full border-border bg-card text-muted-foreground shadow-lg hover:text-foreground"
+        >
+          <XIcon className="size-5" aria-hidden="true" />
+        </Button>
+
+        <div className="flex h-14 items-center gap-3 rounded-full border border-border bg-card pr-2 pl-4 text-card-foreground shadow-lg">
+          <span className="size-2.5 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
+          <span className="font-mono text-xs font-semibold tabular-nums text-destructive">
+            {formatTimer(durationSeconds)}
+          </span>
+          <div className="flex items-center gap-1" aria-hidden="true">
+            {LIVE_BARS.map((weight, idx) => {
+              const barHeight = Math.max(4, Math.round((0.25 + audioLevel * 0.75) * weight * 18));
+              return (
+                <span
+                  key={idx}
+                  style={{ height: `${barHeight}px` }}
+                  className="w-1 rounded-full bg-destructive transition-[height] duration-75"
+                />
+              );
+            })}
+          </div>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            onClick={handleStop}
+            className="h-10 gap-1.5 rounded-full px-4 font-semibold"
+          >
+            <SquareIcon className="size-3.5 fill-current" aria-hidden="true" />
+            <span>Stop</span>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Button
+      type="button"
+      size="icon"
+      disabled={disabled}
+      onClick={handleStart}
+      aria-label="Record voice transaction"
+      className="fixed right-5 bottom-5 z-30 size-14 rounded-full shadow-lg sm:right-8 sm:bottom-8"
+    >
+      <MicIcon className="size-6" aria-hidden="true" />
+    </Button>
+  );
+}

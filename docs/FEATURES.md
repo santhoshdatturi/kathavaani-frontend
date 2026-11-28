@@ -9,23 +9,22 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
 - [x] **1. User Preference & Onboarding Setup**
   - First-use onboarding screen asking the shopkeeper to choose a preferred response language (Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Assamese, Urdu, English).
   - Clear explanation that automatic speech recognition works for all supported languages and they can speak naturally.
-  - Voice recording consent toggle during onboarding (and editable later in Preferences).
-  - Persist preferences to backend and gate main workspace on `onboarding_completed`.
+  - Voice recording consent toggle during onboarding and editable later in Preferences (`/settings`).
+  - Responsive sidebar + breadcrumb header shell, money-green theme tokens, Ledger + Sound Arcs logo/wordmark, `public/logo.ico`, and `bun run generate:logo`.
 
-- [x] **2. Customer Profiles, Photos & Disambiguation UI**
-  - Two modes:
-    1. **Manual**: Search customers, tap a result to open their profile, and edit/update directly by `customer_id`.
-    2. **AI Voice**: AI resolves by name/alias/phone or returns matching candidates for the shopkeeper to tap when ambiguous.
-  - Optional customer photo upload/display to distinguish people with similar names.
+- [x] **2. Customer Profiles, Photos & Search UI**
+  - Customer ledger home (`/`) with total customer dues, customer count, instant `<search>`, and mobile-first cards showing phone (or alias fallback), avatar, and directional balance indicators (green incoming `+`, red outgoing `-`, plain `₹0`).
+  - Customer profile (`/customers/:customerId`) with current balance, notes, aliases, edit modal, and archive confirmation.
+  - Optional customer photo upload to S3 and presigned image rendering (`CustomerAvatar`).
 
 - [x] **3. Manual Customer Transactions & Audio Note**
   - Record manual credit given and payment received entries from a customer's profile with `idempotency_key` duplicate prevention.
-  - Optional recorded audio note uploaded to S3 and playable inline in the transaction history.
+  - Optional recorded audio note (`useAudioRecorder`) uploaded to S3 on save and playable inline (`VoiceNotePlayer`) in transaction history.
 
-- [ ] **4. Gemini Multimodal Voice Pipeline & Confirm-Before-Save**
-  - Large, accessible microphone button with listening indicator and safe failure/retry/manual-entry fallbacks.
-  - Display recognized transcript, customer, amount, and transaction type; highlight uncertain words and require explicit confirmation before saving.
-  - Browser Web Speech API (`speechSynthesis`) readback of confirmations and new balances in the shopkeeper's preferred language.
+- [x] **4. Voice-First Transactions & Disambiguation UI**
+  - Floating voice mic button (`FloatingVoiceButton`) on both Home (`/`) and Customer profile (`/customers/:customerId`) with live recording timer, waveform bars, separate round cancel button, and `Analyzing` state.
+  - Sends recorded audio directly to `POST /v1/voice` or `POST /v1/voice/{customerId}`, then opens `TransactionFormDialog` pre-filled with the extracted `type`, `amount`, customer profile picture, and the recorded audio in the voice player (uploaded to S3 only on save).
+  - `CustomerDisambiguationDialog` on Home when multiple customers match, showing avatars, phone/aliases, and balances before opening the pre-filled transaction modal.
 
 ---
 

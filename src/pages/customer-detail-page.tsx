@@ -14,6 +14,10 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
+import {
+  FloatingVoiceButton,
+  type VoiceExtractionPayload,
+} from "@/components/floating-voice-button";
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import { Button } from "@/components/ui/button";
 import { VoiceNotePlayer } from "@/components/voice-note-player";
@@ -37,7 +41,25 @@ export function CustomerDetailPage() {
   const [txDialogState, setTxDialogState] = useState<{
     open: boolean;
     defaultType: TransactionType;
+    initialAmount?: string;
+    initialAudioBlob?: Blob | null;
+    initialAudioUrl?: string | null;
+    initialAudioDurationSeconds?: number;
   }>({ open: false, defaultType: "credit_given" });
+
+  function handleVoiceExtracted(payload: VoiceExtractionPayload) {
+    if (payload.type === null || payload.amount === null) {
+      toast.info("Check transaction type and amount before saving");
+    }
+    setTxDialogState({
+      open: true,
+      defaultType: payload.type ?? "credit_given",
+      initialAmount: payload.amount ?? "",
+      initialAudioBlob: payload.audioBlob,
+      initialAudioUrl: payload.audioUrl,
+      initialAudioDurationSeconds: payload.durationSeconds,
+    });
+  }
 
   const archiveDialogRef = useRef<HTMLDialogElement>(null);
   const archiveTitleId = useId();
@@ -309,7 +331,18 @@ export function CustomerDetailPage() {
         onOpenChange={(open) => setTxDialogState((prev) => ({ ...prev, open }))}
         customerId={customer.id}
         customerName={customer.name}
+        customerPhotoFileId={customer.photo_file_id}
         defaultType={txDialogState.defaultType}
+        initialAmount={txDialogState.initialAmount}
+        initialAudioBlob={txDialogState.initialAudioBlob}
+        initialAudioUrl={txDialogState.initialAudioUrl}
+        initialAudioDurationSeconds={txDialogState.initialAudioDurationSeconds}
+      />
+
+      <FloatingVoiceButton
+        customerId={customer.id}
+        disabled={txDialogState.open || isEditOpen || isArchiveOpen}
+        onExtracted={handleVoiceExtracted}
       />
 
       <dialog
