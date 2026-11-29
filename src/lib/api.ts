@@ -39,9 +39,11 @@ import {
 } from "@/lib/validations/transaction";
 import {
   voiceCustomerExtractionSchema,
+  voicePartyExtractionSchema,
   voiceResponseSchema,
   voiceSupplierExtractionSchema,
   type VoiceCustomerExtraction,
+  type VoicePartyExtraction,
   type VoiceResponse,
   type VoiceSupplierExtraction,
 } from "@/lib/validations/voice";
@@ -310,6 +312,29 @@ export function createApiClient(getToken: TokenGetter) {
         method: "POST",
         body: formData,
         schema: voiceResponseSchema,
+      });
+    },
+
+    extractPartyVoice(
+      audio: File,
+      partyKind: "customer" | "supplier" = "customer",
+      currentState?: { name?: string; phone?: string; aliases?: string[] },
+    ): Promise<VoicePartyExtraction> {
+      const formData = new FormData();
+      formData.append("audio", audio);
+      if (currentState?.name?.trim()) {
+        formData.append("current_name", currentState.name.trim());
+      }
+      if (currentState?.phone?.trim()) {
+        formData.append("current_phone", currentState.phone.trim());
+      }
+      if (currentState?.aliases) {
+        formData.append("current_aliases", JSON.stringify(currentState.aliases));
+      }
+      return request(`/voice/party?party_kind=${partyKind}`, {
+        method: "POST",
+        body: formData,
+        schema: voicePartyExtractionSchema,
       });
     },
 

@@ -4,17 +4,15 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   Loader2Icon,
-  PlusIcon,
   SearchIcon,
   TruckIcon,
   UsersIcon,
 } from "lucide-react";
 import { Link } from "react-router";
-import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { CustomerDisambiguationDialog } from "@/components/customer-disambiguation-dialog";
-import { CustomerFormDialog } from "@/components/customer-form-dialog";
+import { CustomerFormDialog, NewPartyIcon } from "@/components/customer-form-dialog";
 import { FloatingVoiceButton, type VoiceResultPayload } from "@/components/floating-voice-button";
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import { Button } from "@/components/ui/button";
@@ -33,7 +31,19 @@ interface PartyListViewProps {
 export function PartyListView({ partyKind, showTabs = false }: PartyListViewProps) {
   const [activeKind, setActiveKind] = useState<"customer" | "supplier">(partyKind);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [createDialogState, setCreateDialogState] = useState<{
+    open: boolean;
+    partyKind: "customer" | "supplier";
+    initialName: string;
+    initialPhone: string;
+    initialAliasesText: string;
+  }>({
+    open: false,
+    partyKind,
+    initialName: "",
+    initialPhone: "",
+    initialAliasesText: "",
+  });
 
   const [pendingVoice, setPendingVoice] = useState<{
     partyKind: "customer" | "supplier";
@@ -92,11 +102,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
     audioBlob: Blob;
     audioUrl: string;
     durationSeconds: number;
-    hasMissingFields: boolean;
   }) {
-    if (params.hasMissingFields) {
-      toast.info("Check transaction type and amount before saving");
-    }
     setTxDialogState({
       open: true,
       partyKind: params.targetKind,
@@ -109,11 +115,38 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
     });
   }
 
+  function openCreateDialog(
+    targetKind: "customer" | "supplier",
+    prefill?: { name?: string | null; phone?: string | null; aliases_text?: string | null },
+  ) {
+    setCreateDialogState({
+      open: true,
+      partyKind: targetKind,
+      initialName: prefill?.name ?? "",
+      initialPhone: prefill?.phone ?? "",
+      initialAliasesText: prefill?.aliases_text ?? "",
+    });
+  }
+
   function handleVoiceExtracted(payload: VoiceResultPayload) {
+    if (
+      payload.action === "create_customer" ||
+      payload.action === "create_supplier" ||
+      payload.action === "create_party"
+    ) {
+      const targetKind: "customer" | "supplier" =
+        payload.action === "create_supplier"
+          ? "supplier"
+          : payload.action === "create_customer"
+            ? "customer"
+            : effectiveKind;
+      openCreateDialog(targetKind, payload.partyDetails ?? undefined);
+      return;
+    }
+
     if (payload.action === "supplier_transaction") {
       const res = payload.supplierResolution;
       const defaultType: LedgerTransactionType = payload.supplierType ?? "credit_received";
-      const hasMissing = payload.supplierType === null || payload.supplierAmount === null;
 
       if (res?.status === "matched" && res.supplier) {
         openTransactionDialog({
@@ -124,7 +157,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
           audioBlob: payload.audioBlob,
           audioUrl: payload.audioUrl,
           durationSeconds: payload.durationSeconds,
-          hasMissingFields: hasMissing,
         });
         return;
       }
@@ -150,7 +182,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
 
     const res = payload.customerResolution;
     const defaultType: LedgerTransactionType = payload.customerType ?? "credit_given";
-    const hasMissing = payload.customerType === null || payload.customerAmount === null;
 
     if (res?.status === "matched" && res.customer) {
       openTransactionDialog({
@@ -161,7 +192,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
         audioBlob: payload.audioBlob,
         audioUrl: payload.audioUrl,
         durationSeconds: payload.durationSeconds,
-        hasMissingFields: hasMissing,
       });
       return;
     }
@@ -189,10 +219,10 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
         <Button
           type="button"
           size="sm"
-          onClick={() => setIsCreateOpen(true)}
+          onClick={() => openCreateDialog(effectiveKind)}
           className="gap-1.5 rounded-lg"
         >
-          <PlusIcon className="size-4" aria-hidden="true" />
+          <NewPartyIcon partyKind={effectiveKind} />
           <span>{isSupplier ? "New supplier" : "New customer"}</span>
         </Button>
       }
@@ -318,10 +348,10 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
             {!searchQuery.trim() && (
               <Button
                 type="button"
-                onClick={() => setIsCreateOpen(true)}
+                onClick={() => openCreateDialog(effectiveKind)}
                 className="mt-1 min-h-11 gap-1.5 rounded-xl font-semibold"
               >
-                <PlusIcon className="size-4" aria-hidden="true" />
+                <NewPartyIcon partyKind={effectiveKind} />
                 <span>{isSupplier ? "Add supplier" : "Add customer"}</span>
               </Button>
             )}
@@ -384,9 +414,12 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
       </div>
 
       <CustomerFormDialog
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-        partyKind={effectiveKind}
+        open={createDialogState.open}
+        onOpenChange={(open) => setCreateDialogState((prev) => ({ ...prev, open }))}
+        partyKind={createDialogState.partyKind}
+        initialName={createDialogState.initialName}
+        initialPhone={createDialogState.initialPhone}
+        initialAliasesText={createDialogState.initialAliasesText}
       />
 
       <CustomerDisambiguationDialog
@@ -405,7 +438,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
               audioBlob: pendingVoice.audioBlob,
               audioUrl: pendingVoice.audioUrl,
               durationSeconds: pendingVoice.durationSeconds,
-              hasMissingFields: pendingVoice.amount === null,
             });
           }
         }}
@@ -428,7 +460,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
       )}
 
       <FloatingVoiceButton
-        disabled={isCreateOpen || isDisambigOpen || txDialogState.open}
+        disabled={createDialogState.open || isDisambigOpen || txDialogState.open}
         onVoiceExtracted={handleVoiceExtracted}
       />
     </AppShell>

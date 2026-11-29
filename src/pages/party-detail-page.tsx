@@ -76,9 +76,6 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
   const activeArchive = isSupplier ? archiveSupplier : archiveCustomer;
 
   function handleVoiceExtracted(payload: VoiceExtractionPayload) {
-    if (payload.type === null || payload.amount === null) {
-      toast.info("Check transaction type and amount before saving");
-    }
     setTxDialogState({
       open: true,
       defaultType: payload.type ?? (isSupplier ? "credit_received" : "credit_given"),
@@ -115,6 +112,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
     }
     activeArchive.mutate(partyId, {
       onSuccess: () => {
+        archiveDialogRef.current?.close();
         setIsArchiveOpen(false);
         toast.success(isSupplier ? "Supplier archived" : "Customer archived");
         void navigate(isSupplier ? "/suppliers" : "/");
@@ -244,12 +242,6 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
               </div>
             </div>
           </div>
-
-          {party.notes && (
-            <p className="mt-4 border-t border-border pt-3 text-sm text-muted-foreground">
-              {party.notes}
-            </p>
-          )}
 
           {party.aliases.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">

@@ -4,7 +4,6 @@ export const partySchema = z.object({
   id: z.string(),
   name: z.string(),
   phone: z.string().nullable(),
-  notes: z.string().nullable(),
   aliases: z.array(z.string()),
   photo_file_id: z.string().nullable(),
   outstanding_balance: z.string(),
@@ -20,7 +19,6 @@ export const customerFormSchema = z.object({
   name: z.string().trim().min(1, "Enter name").max(120, "Name is too long"),
   phone: z.string().trim().max(20, "Phone number is too long"),
   aliasesText: z.string().trim().max(300, "Aliases text is too long"),
-  notes: z.string().trim().max(500, "Notes are too long"),
 });
 
 export const aliasFormSchema = z.object({
@@ -54,7 +52,6 @@ export type SupplierResolutionResult = z.infer<typeof supplierResolutionResultSc
 export interface PartyCreatePayload {
   name: string;
   phone?: string | null;
-  notes?: string | null;
   aliases?: string[];
   photo_file_id?: string | null;
 }

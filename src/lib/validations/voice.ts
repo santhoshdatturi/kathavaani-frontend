@@ -11,6 +11,9 @@ import {
 export const voiceActionSchema = z.enum([
   "customer_transaction",
   "supplier_transaction",
+  "create_customer",
+  "create_supplier",
+  "create_party",
   "unknown",
 ]);
 
@@ -22,6 +25,13 @@ export const voiceCustomerTransactionDataSchema = z.object({
 export const voiceSupplierTransactionDataSchema = z.object({
   type: supplierTransactionTypeSchema.nullable(),
   amount: z.string().nullable(),
+});
+
+export const voicePartyDetailsSchema = z.object({
+  name: z.string().nullable(),
+  phone: z.string().nullable(),
+  clear_phone: z.boolean(),
+  aliases_text: z.string().nullable(),
 });
 
 export const voiceCustomerExtractionSchema = z.object({
@@ -36,6 +46,12 @@ export const voiceSupplierExtractionSchema = z.object({
   error_message: z.string().nullable(),
 });
 
+export const voicePartyExtractionSchema = z.object({
+  action: voiceActionSchema,
+  party_details: voicePartyDetailsSchema.nullable(),
+  error_message: z.string().nullable(),
+});
+
 export const voiceResponseSchema = z.object({
   action: voiceActionSchema,
   party_query: z.string().nullable(),
@@ -43,10 +59,13 @@ export const voiceResponseSchema = z.object({
   supplier_transaction: voiceSupplierTransactionDataSchema.nullable(),
   customer_resolution: customerResolutionResultSchema.nullable(),
   supplier_resolution: supplierResolutionResultSchema.nullable(),
+  party_details: voicePartyDetailsSchema.nullable(),
   error_message: z.string().nullable(),
 });
 
 export type VoiceAction = z.infer<typeof voiceActionSchema>;
+export type VoicePartyDetails = z.infer<typeof voicePartyDetailsSchema>;
 export type VoiceCustomerExtraction = z.infer<typeof voiceCustomerExtractionSchema>;
 export type VoiceSupplierExtraction = z.infer<typeof voiceSupplierExtractionSchema>;
+export type VoicePartyExtraction = z.infer<typeof voicePartyExtractionSchema>;
 export type VoiceResponse = z.infer<typeof voiceResponseSchema>;

@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
-import { ApiError } from "@/lib/api";
-import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
+import { showSafeMutationError } from "@/lib/toast";
 import type {
   Supplier,
   SupplierCreatePayload,
@@ -10,12 +8,6 @@ import type {
 } from "@/lib/validations/customer";
 
 export const SUPPLIERS_QUERY_KEY = ["suppliers"] as const;
-
-function showSafeMutationError(error: unknown) {
-  const message =
-    error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.REQUEST_FAILED];
-  toast.error(message);
-}
 
 export function useSuppliers(query?: string, enabled = true) {
   const api = useApi();

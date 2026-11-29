@@ -16,7 +16,7 @@ import type {
   LedgerTransactionType,
   SupplierTransactionType,
 } from "@/lib/validations/transaction";
-import type { VoiceAction } from "@/lib/validations/voice";
+import type { VoiceAction, VoicePartyDetails } from "@/lib/validations/voice";
 
 export interface VoiceExtractionPayload {
   action: VoiceAction;
@@ -36,6 +36,7 @@ export interface VoiceResultPayload {
   supplierAmount: string | null;
   customerResolution: CustomerResolutionResult | null;
   supplierResolution: SupplierResolutionResult | null;
+  partyDetails: VoicePartyDetails | null;
   audioBlob: Blob;
   audioUrl: string;
   durationSeconds: number;
@@ -150,6 +151,29 @@ export function FloatingVoiceButton({
         return;
       }
 
+      if (
+        voiceRes.action === "create_customer" ||
+        voiceRes.action === "create_supplier" ||
+        voiceRes.action === "create_party"
+      ) {
+        clearRecording();
+        onVoiceExtracted?.({
+          action: voiceRes.action,
+          partyQuery: voiceRes.party_query,
+          customerType: null,
+          customerAmount: null,
+          supplierType: null,
+          supplierAmount: null,
+          customerResolution: null,
+          supplierResolution: null,
+          partyDetails: voiceRes.party_details ?? null,
+          audioBlob: payload.blob,
+          audioUrl: payload.url,
+          durationSeconds: payload.duration,
+        });
+        return;
+      }
+
       if (voiceRes.action === "customer_transaction") {
         const status = voiceRes.customer_resolution?.status;
         if (status !== "matched" && status !== "ambiguous") {
@@ -185,6 +209,7 @@ export function FloatingVoiceButton({
         supplierAmount: voiceRes.supplier_transaction?.amount ?? null,
         customerResolution: voiceRes.customer_resolution,
         supplierResolution: voiceRes.supplier_resolution,
+        partyDetails: null,
         audioBlob: payload.blob,
         audioUrl: payload.url,
         durationSeconds: payload.duration,

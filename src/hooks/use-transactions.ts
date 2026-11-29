@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
 import { CUSTOMERS_QUERY_KEY } from "@/hooks/use-customers";
 import { SUPPLIERS_QUERY_KEY } from "@/hooks/use-suppliers";
-import { ApiError } from "@/lib/api";
-import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
+import { showSafeMutationError } from "@/lib/toast";
 import type {
   CustomerTransaction,
   CustomerTransactionCreatePayload,
@@ -14,12 +12,6 @@ import type {
 
 export const CUSTOMER_TRANSACTIONS_QUERY_KEY = ["customer-transactions"] as const;
 export const SUPPLIER_TRANSACTIONS_QUERY_KEY = ["supplier-transactions"] as const;
-
-function showSafeMutationError(error: unknown) {
-  const message =
-    error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.REQUEST_FAILED];
-  toast.error(message);
-}
 
 export function useCustomerTransactions(customerId: string | undefined) {
   const api = useApi();

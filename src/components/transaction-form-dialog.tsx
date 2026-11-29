@@ -23,6 +23,7 @@ import {
 } from "@/hooks/use-transactions";
 import { ApiError, uploadFileToPresignedUrl } from "@/lib/api";
 import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
+import { getSafeErrorMessage } from "@/lib/toast";
 import {
   transactionFormSchema,
   type CustomerTransactionType,
@@ -216,8 +217,10 @@ export function TransactionFormDialog({
         },
         {
           onSuccess: () => {
-            toast.success(supplierType === "credit_received" ? "Credit saved" : "Payment saved");
             onOpenChange(false);
+            window.requestAnimationFrame(() => {
+              toast.success(supplierType === "credit_received" ? "Credit saved" : "Payment saved");
+            });
           },
         },
       );
@@ -237,8 +240,10 @@ export function TransactionFormDialog({
       },
       {
         onSuccess: () => {
-          toast.success(customerType === "credit_given" ? "Credit saved" : "Payment saved");
           onOpenChange(false);
+          window.requestAnimationFrame(() => {
+            toast.success(customerType === "credit_given" ? "Credit saved" : "Payment saved");
+          });
         },
       },
     );
@@ -289,6 +294,11 @@ export function TransactionFormDialog({
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 p-5">
+        {Boolean(initialAudioUrl) && !initialAmount && (
+          <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
+            Check transaction type and enter the amount before saving.
+          </p>
+        )}
         <div className="space-y-1.5">
           <label htmlFor={amountId} className="block text-sm font-medium text-foreground">
             Amount in rupees <span aria-hidden="true">*</span>
@@ -402,6 +412,15 @@ export function TransactionFormDialog({
             <p className="text-xs text-destructive">{recorderError ?? uploadError}</p>
           )}
         </div>
+
+        {(createSupplierTx.isError || createCustomerTx.isError) && (
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
+          >
+            {getSafeErrorMessage(createSupplierTx.error ?? createCustomerTx.error)}
+          </p>
+        )}
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button
