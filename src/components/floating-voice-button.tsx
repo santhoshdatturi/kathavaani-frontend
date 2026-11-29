@@ -174,6 +174,50 @@ export function FloatingVoiceButton({
         return;
       }
 
+      if (
+        voiceRes.action === "search_customer" ||
+        voiceRes.action === "search_supplier" ||
+        voiceRes.action === "search_party"
+      ) {
+        const custCount = voiceRes.customer_resolution?.customer
+          ? 1
+          : (voiceRes.customer_resolution?.candidates.length ?? 0);
+        const supCount = voiceRes.supplier_resolution?.supplier
+          ? 1
+          : (voiceRes.supplier_resolution?.candidates.length ?? 0);
+        if (custCount + supCount === 0) {
+          const targetLabel =
+            voiceRes.action === "search_customer"
+              ? "customer"
+              : voiceRes.action === "search_supplier"
+                ? "supplier"
+                : "customer or supplier";
+          triggerVoiceError(
+            voiceRes.party_query
+              ? `No matching ${targetLabel} found for "${voiceRes.party_query}".`
+              : `No matching ${targetLabel} found.`,
+          );
+          clearRecording();
+          return;
+        }
+        clearRecording();
+        onVoiceExtracted?.({
+          action: voiceRes.action,
+          partyQuery: voiceRes.party_query,
+          customerType: null,
+          customerAmount: null,
+          supplierType: null,
+          supplierAmount: null,
+          customerResolution: voiceRes.customer_resolution,
+          supplierResolution: voiceRes.supplier_resolution,
+          partyDetails: null,
+          audioBlob: payload.blob,
+          audioUrl: payload.url,
+          durationSeconds: payload.duration,
+        });
+        return;
+      }
+
       if (voiceRes.action === "customer_transaction") {
         const status = voiceRes.customer_resolution?.status;
         if (status !== "matched" && status !== "ambiguous") {

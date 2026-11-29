@@ -14,6 +14,9 @@ export const voiceActionSchema = z.enum([
   "create_customer",
   "create_supplier",
   "create_party",
+  "search_customer",
+  "search_supplier",
+  "search_party",
   "unknown",
 ]);
 

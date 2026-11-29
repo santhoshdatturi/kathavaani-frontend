@@ -1,30 +1,64 @@
 import { useEffect, useId, useRef } from "react";
-import { ArrowDownLeftIcon, ArrowUpRightIcon, XIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, TruckIcon, UsersIcon, XIcon } from "lucide-react";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/format";
 import type { Party } from "@/lib/validations/customer";
 
+export interface CandidateOption {
+  partyKind: "customer" | "supplier";
+  party: Party;
+}
+
 interface CustomerDisambiguationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   partyKind?: "customer" | "supplier";
-  candidates: Party[];
+  candidates?: Party[];
+  typedCandidates?: CandidateOption[];
+  mode?: "transaction" | "search";
   query: string | null;
-  onSelect: (party: Party) => void;
+  onSelect: (party: Party, partyKind: "customer" | "supplier") => void;
 }
 
 export function CustomerDisambiguationDialog({
   open,
   onOpenChange,
   partyKind = "customer",
-  candidates,
+  candidates = [],
+  typedCandidates,
+  mode = "transaction",
   query,
   onSelect,
 }: CustomerDisambiguationDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const isSupplier = partyKind === "supplier";
+  const isSearch = mode === "search";
+  const items: CandidateOption[] =
+    typedCandidates ?? candidates.map((party) => ({ partyKind, party }));
+  const hasCustomers = items.some((item) => item.partyKind === "customer");
+  const hasSuppliers = items.some((item) => item.partyKind === "supplier");
+  const isMixed = hasCustomers && hasSuppliers;
+
+  const heading = isSearch
+    ? isMixed
+      ? "Open match"
+      : hasSuppliers && !hasCustomers
+        ? "Open supplier"
+        : "Open customer"
+    : partyKind === "supplier"
+      ? "Select supplier"
+      : "Select customer";
+
+  const subtitle = query
+    ? isSearch
+      ? `Multiple matches for ${query} — tap to open`
+      : `Multiple matches for ${query}`
+    : isMixed
+      ? "Multiple matching customers and suppliers"
+      : partyKind === "supplier"
+        ? "Multiple matching suppliers"
+        : "Multiple matching customers";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -56,15 +90,9 @@ export function CustomerDisambiguationDialog({
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="min-w-0">
           <h1 id={titleId} className="font-sans text-lg font-bold tracking-tight">
-            {isSupplier ? "Select supplier" : "Select customer"}
+            {heading}
           </h1>
-          <p className="truncate text-xs text-muted-foreground">
-            {query
-              ? `Multiple matches for ${query}`
-              : isSupplier
-                ? "Multiple matching suppliers"
-                : "Multiple matching customers"}
-          </p>
+          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
         </div>
         <Button
           type="button"
@@ -78,20 +106,21 @@ export function CustomerDisambiguationDialog({
       </div>
 
       <div className="max-h-80 space-y-2 overflow-y-auto p-4">
-        {candidates.map((candidate) => {
+        {items.map(({ party: candidate, partyKind: itemKind }) => {
+          const isItemSupplier = itemKind === "supplier";
           const parsed = Number.parseFloat(candidate.outstanding_balance);
           const balanceNum = Number.isFinite(parsed) ? parsed : 0;
           const isPositive = balanceNum > 0;
           const isNegative = balanceNum < 0;
-          const showGreenIncoming = isSupplier ? isNegative : isPositive;
-          const showRedOutgoing = isSupplier ? isPositive : isNegative;
+          const showGreenIncoming = isItemSupplier ? isNegative : isPositive;
+          const showRedOutgoing = isItemSupplier ? isPositive : isNegative;
 
           return (
             <button
-              key={candidate.id}
+              key={`${itemKind}-${candidate.id}`}
               type="button"
               onClick={() => {
-                onSelect(candidate);
+                onSelect(candidate, itemKind);
                 onOpenChange(false);
               }}
               className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border border-border bg-background p-3.5 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
@@ -99,9 +128,27 @@ export function CustomerDisambiguationDialog({
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <CustomerAvatar name={candidate.name} photoFileId={candidate.photo_file_id} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-sans text-sm font-semibold text-foreground">
-                    {candidate.name}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate font-sans text-sm font-semibold text-foreground">
+                      {candidate.name}
+                    </p>
+                    {isSearch && (
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                          isItemSupplier
+                            ? "bg-destructive/10 text-destructive"
+                            : "bg-primary/10 text-primary"
+                        }`}
+                      >
+                        {isItemSupplier ? (
+                          <TruckIcon className="size-2.5" aria-hidden="true" />
+                        ) : (
+                          <UsersIcon className="size-2.5" aria-hidden="true" />
+                        )}
+                        <span>{isItemSupplier ? "Supplier" : "Customer"}</span>
+                      </span>
+                    )}
+                  </div>
                   <p className="truncate text-xs text-muted-foreground">
                     {candidate.phone ?? candidate.aliases[0] ?? "No phone or alias"}
                   </p>

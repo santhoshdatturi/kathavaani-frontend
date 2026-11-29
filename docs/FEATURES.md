@@ -14,7 +14,7 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
 
 - [x] **2. Customer Profiles, Photos & Search UI**
   - Customer ledger home (`/`) with total customer dues, customer count, instant `<search>`, and mobile-first cards showing phone (or alias fallback), avatar, and directional balance indicators (green incoming `+`, red outgoing `-`, plain `₹0`).
-  - Customer profile (`/customers/:customerId`) with current balance, notes, aliases, edit modal, and archive confirmation.
+  - Customer profile (`/customers/:customerId`) with current balance, aliases, edit modal, and archive confirmation.
   - Optional customer photo upload to S3 and presigned image rendering (`CustomerAvatar`).
 
 - [x] **3. Manual Customer Transactions & Audio Note**
@@ -34,12 +34,22 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
   - Dedicated Suppliers page (`/suppliers`) and profile (`/suppliers/:supplierId`) keeping supplier payables clearly separated from customer dues.
   - Voice & manual entry for supplier credit ("I owe the rice supplier 2,000 rupees") from both the Suppliers section and Home voice mic.
 
-- [ ] **6. Recording Playback & Immutable Correction History**
+- [x] **6. Voice Party Creation & Inline Form Voice Fill**
+  - Saying `"Add customer ..."` or `"Add supplier ..."` on the floating mic opens `CustomerFormDialog` pre-filled with extracted name, phone, and nicknames/landmarks (without saving audio).
+  - Clear `NewPartyIcon` badges (`UserPlus` for customers, `Truck` + `+` for suppliers) on create buttons and modal headers.
+  - Circular footer mic button inside `CustomerFormDialog` (`POST /v1/voice/party`) with live waveform bars, cancel, and context-aware field updates, plus inline modal feedback (no background toasts behind open `<dialog>` modals).
+
+- [x] **7. Voice Search & Cross-Party Account Enquiry**
+  - Voice search via `FloatingVoiceButton` (`POST /v1/voice` actions `search_customer`, `search_supplier`, `search_party`) supporting explicit search/open commands and natural balance/account enquiries across customers and suppliers.
+  - Automatically navigates directly to `/customers/:customerId` or `/suppliers/:supplierId` when a single match comes back.
+  - When multiple matches are found across customers and/or suppliers, opens `CustomerDisambiguationDialog` (`mode="search"`) with `Customer` / `Supplier` badges so the shopkeeper can tap the intended account to open.
+
+- [ ] **8. Recording Playback & Immutable Correction History**
   - Audio player on transaction detail to play back the original saved voice recording.
   - Correction flow that creates a linked adjustment/reversal entry while displaying the preserved original transaction history.
 
-- [ ] **7. Demo Interface & Sample Data Toggle**
+- [ ] **9. Demo Interface & Sample Data Toggle**
   - Usable demo mode toggle with sample customers, suppliers, and transactions kept strictly separate from real records.
 
-- [ ] **8. Live Streaming Transcription UI (Wispr Flow Upgrade)**
+- [ ] **10. Live Streaming Transcription UI (Wispr Flow Upgrade)**
   - Real-time word-by-word live transcription display in noisy environments once Wispr Flow streaming STT is added.

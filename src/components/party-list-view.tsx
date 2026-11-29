@@ -8,10 +8,13 @@ import {
   TruckIcon,
   UsersIcon,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AppShell } from "@/components/app-shell";
 import { CustomerAvatar } from "@/components/customer-avatar";
-import { CustomerDisambiguationDialog } from "@/components/customer-disambiguation-dialog";
+import {
+  CustomerDisambiguationDialog,
+  type CandidateOption,
+} from "@/components/customer-disambiguation-dialog";
 import { CustomerFormDialog, NewPartyIcon } from "@/components/customer-form-dialog";
 import { FloatingVoiceButton, type VoiceResultPayload } from "@/components/floating-voice-button";
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
@@ -29,6 +32,7 @@ interface PartyListViewProps {
 }
 
 export function PartyListView({ partyKind, showTabs = false }: PartyListViewProps) {
+  const navigate = useNavigate();
   const [activeKind, setActiveKind] = useState<"customer" | "supplier">(partyKind);
   const [searchQuery, setSearchQuery] = useState("");
   const [createDialogState, setCreateDialogState] = useState<{
@@ -54,6 +58,10 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
     audioBlob: Blob;
     audioUrl: string;
     durationSeconds: number;
+  } | null>(null);
+  const [pendingSearch, setPendingSearch] = useState<{
+    query: string | null;
+    items: CandidateOption[];
   } | null>(null);
   const [isDisambigOpen, setIsDisambigOpen] = useState(false);
 
@@ -130,6 +138,42 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
 
   function handleVoiceExtracted(payload: VoiceResultPayload) {
     if (
+      payload.action === "search_customer" ||
+      payload.action === "search_supplier" ||
+      payload.action === "search_party"
+    ) {
+      const items: CandidateOption[] = [];
+      if (payload.customerResolution?.customer) {
+        items.push({ partyKind: "customer", party: payload.customerResolution.customer });
+      } else if (payload.customerResolution?.candidates.length) {
+        for (const c of payload.customerResolution.candidates) {
+          items.push({ partyKind: "customer", party: c });
+        }
+      }
+      if (payload.supplierResolution?.supplier) {
+        items.push({ partyKind: "supplier", party: payload.supplierResolution.supplier });
+      } else if (payload.supplierResolution?.candidates.length) {
+        for (const s of payload.supplierResolution.candidates) {
+          items.push({ partyKind: "supplier", party: s });
+        }
+      }
+
+      const [only] = items;
+      if (items.length === 1 && only) {
+        void navigate(
+          `/${only.partyKind === "supplier" ? "suppliers" : "customers"}/${only.party.id}`,
+        );
+        return;
+      }
+      if (items.length > 1) {
+        setPendingVoice(null);
+        setPendingSearch({ query: payload.partyQuery, items });
+        setIsDisambigOpen(true);
+      }
+      return;
+    }
+
+    if (
       payload.action === "create_customer" ||
       payload.action === "create_supplier" ||
       payload.action === "create_party"
@@ -161,6 +205,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
         return;
       }
       if (res?.status === "ambiguous" && res.candidates.length > 0) {
+        setPendingSearch(null);
         setPendingVoice({
           partyKind: "supplier",
           candidates: res.candidates,
@@ -196,6 +241,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
       return;
     }
     if (res?.status === "ambiguous" && res.candidates.length > 0) {
+      setPendingSearch(null);
       setPendingVoice({
         partyKind: "customer",
         candidates: res.candidates,
@@ -424,11 +470,24 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
 
       <CustomerDisambiguationDialog
         open={isDisambigOpen}
-        onOpenChange={setIsDisambigOpen}
+        onOpenChange={(open) => {
+          setIsDisambigOpen(open);
+          if (!open) {
+            setPendingSearch(null);
+          }
+        }}
         partyKind={pendingVoice?.partyKind ?? "customer"}
         candidates={pendingVoice?.candidates ?? []}
-        query={pendingVoice?.query ?? null}
-        onSelect={(party) => {
+        typedCandidates={pendingSearch?.items}
+        mode={pendingSearch ? "search" : "transaction"}
+        query={pendingSearch ? pendingSearch.query : (pendingVoice?.query ?? null)}
+        onSelect={(party, selectedKind) => {
+          if (pendingSearch) {
+            void navigate(
+              `/${selectedKind === "supplier" ? "suppliers" : "customers"}/${party.id}`,
+            );
+            return;
+          }
           if (pendingVoice) {
             openTransactionDialog({
               targetKind: pendingVoice.partyKind,
