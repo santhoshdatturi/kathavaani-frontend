@@ -16,7 +16,7 @@ import type {
   LedgerTransactionType,
   SupplierTransactionType,
 } from "@/lib/validations/transaction";
-import type { VoiceAction, VoicePartyDetails } from "@/lib/validations/voice";
+import type { VoiceAction, VoiceBatchItem, VoicePartyDetails } from "@/lib/validations/voice";
 
 export interface VoiceExtractionPayload {
   action: VoiceAction;
@@ -37,6 +37,7 @@ export interface VoiceResultPayload {
   customerResolution: CustomerResolutionResult | null;
   supplierResolution: SupplierResolutionResult | null;
   partyDetails: VoicePartyDetails | null;
+  batchItems: VoiceBatchItem[];
   audioBlob: Blob;
   audioUrl: string;
   durationSeconds: number;
@@ -167,6 +168,51 @@ export function FloatingVoiceButton({
           customerResolution: null,
           supplierResolution: null,
           partyDetails: voiceRes.party_details ?? null,
+          batchItems: [],
+          audioBlob: payload.blob,
+          audioUrl: payload.url,
+          durationSeconds: payload.duration,
+        });
+        return;
+      }
+
+      if (voiceRes.action === "batch") {
+        if (voiceRes.batch_items.length === 0) {
+          triggerVoiceError(
+            voiceRes.error_message ??
+              "Could not understand any ledger entries. Please speak clearly again.",
+          );
+          clearRecording();
+          return;
+        }
+        const hasAnyResolvable = voiceRes.batch_items.some((item) => {
+          const res =
+            item.action === "supplier_transaction"
+              ? item.supplier_resolution
+              : item.customer_resolution;
+          return res?.status === "matched" || res?.status === "ambiguous";
+        });
+        if (!hasAnyResolvable) {
+          const isSup = voiceRes.batch_items.some((item) => item.action === "supplier_transaction");
+          triggerVoiceError(
+            isSup
+              ? "No matching suppliers found for the spoken entries."
+              : "No matching customers found for the spoken entries.",
+          );
+          clearRecording();
+          return;
+        }
+        onVoiceExtracted?.({
+          action: voiceRes.action,
+          partyQuery: null,
+          customerType: null,
+          customerAmount: null,
+          supplierType: null,
+          supplierAmount: null,
+          customerResolution: null,
+          supplierResolution: null,
+          partyDetails: null,
+          batchItems: voiceRes.batch_items,
           audioBlob: payload.blob,
           audioUrl: payload.url,
           durationSeconds: payload.duration,
@@ -211,6 +257,7 @@ export function FloatingVoiceButton({
           customerResolution: voiceRes.customer_resolution,
           supplierResolution: voiceRes.supplier_resolution,
           partyDetails: null,
+          batchItems: [],
           audioBlob: payload.blob,
           audioUrl: payload.url,
           durationSeconds: payload.duration,
@@ -254,6 +301,7 @@ export function FloatingVoiceButton({
         customerResolution: voiceRes.customer_resolution,
         supplierResolution: voiceRes.supplier_resolution,
         partyDetails: null,
+        batchItems: [],
         audioBlob: payload.blob,
         audioUrl: payload.url,
         durationSeconds: payload.duration,

@@ -1,5 +1,6 @@
 import { useImperativeHandle, useState, type Ref } from "react";
 import { useNavigate } from "react-router";
+import { BatchVoiceReviewDialog } from "@/components/batch-voice-review-dialog";
 import {
   CustomerDisambiguationDialog,
   type CandidateOption,
@@ -9,6 +10,7 @@ import { FloatingVoiceButton, type VoiceResultPayload } from "@/components/float
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import type { Party } from "@/lib/validations/customer";
 import type { LedgerTransactionType } from "@/lib/validations/transaction";
+import type { VoiceBatchItem } from "@/lib/validations/voice";
 
 export interface VoiceWorkspaceActionsHandle {
   openCreateDialog: (
@@ -69,6 +71,22 @@ export function VoiceWorkspaceActions({
     initialAudioDurationSeconds?: number;
   }>({ open: false, partyKind: defaultCreateKind, party: null, defaultType: "credit_given" });
 
+  const [batchDialogState, setBatchDialogState] = useState<{
+    batchKey: number;
+    open: boolean;
+    items: VoiceBatchItem[];
+    audioBlob: Blob | null;
+    audioUrl: string | null;
+    durationSeconds: number;
+  }>({
+    batchKey: 0,
+    open: false,
+    items: [],
+    audioBlob: null,
+    audioUrl: null,
+    durationSeconds: 0,
+  });
+
   function openCreateDialog(
     targetKind: "customer" | "supplier",
     prefill?: { name?: string | null; phone?: string | null; aliases_text?: string | null },
@@ -108,6 +126,18 @@ export function VoiceWorkspaceActions({
   }
 
   function handleVoiceExtracted(payload: VoiceResultPayload) {
+    if (payload.action === "batch" && payload.batchItems.length > 0) {
+      setBatchDialogState((prev) => ({
+        batchKey: prev.batchKey + 1,
+        open: true,
+        items: payload.batchItems,
+        audioBlob: payload.audioBlob,
+        audioUrl: payload.audioUrl,
+        durationSeconds: payload.durationSeconds,
+      }));
+      return;
+    }
+
     if (
       payload.action === "search_customer" ||
       payload.action === "search_supplier" ||
@@ -288,8 +318,23 @@ export function VoiceWorkspaceActions({
         />
       )}
 
+      {batchDialogState.open && (
+        <BatchVoiceReviewDialog
+          key={batchDialogState.batchKey}
+          open={batchDialogState.open}
+          onOpenChange={(open) => setBatchDialogState((prev) => ({ ...prev, open }))}
+          items={batchDialogState.items}
+          defaultCreateKind={defaultCreateKind}
+          audioBlob={batchDialogState.audioBlob}
+          audioUrl={batchDialogState.audioUrl}
+          durationSeconds={batchDialogState.durationSeconds}
+        />
+      )}
+
       <FloatingVoiceButton
-        disabled={createDialogState.open || isDisambigOpen || txDialogState.open}
+        disabled={
+          createDialogState.open || isDisambigOpen || txDialogState.open || batchDialogState.open
+        }
         onVoiceExtracted={handleVoiceExtracted}
       />
     </>

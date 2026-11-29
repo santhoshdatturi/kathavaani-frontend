@@ -17,6 +17,7 @@ export const voiceActionSchema = z.enum([
   "search_customer",
   "search_supplier",
   "search_party",
+  "batch",
   "unknown",
 ]);
 
@@ -55,6 +56,15 @@ export const voicePartyExtractionSchema = z.object({
   error_message: z.string().nullable(),
 });
 
+export const voiceBatchItemSchema = z.object({
+  action: voiceActionSchema,
+  party_query: z.string().nullable(),
+  customer_transaction: voiceCustomerTransactionDataSchema.nullable(),
+  supplier_transaction: voiceSupplierTransactionDataSchema.nullable(),
+  customer_resolution: customerResolutionResultSchema.nullable(),
+  supplier_resolution: supplierResolutionResultSchema.nullable(),
+});
+
 export const voiceResponseSchema = z.object({
   action: voiceActionSchema,
   party_query: z.string().nullable(),
@@ -63,11 +73,13 @@ export const voiceResponseSchema = z.object({
   customer_resolution: customerResolutionResultSchema.nullable(),
   supplier_resolution: supplierResolutionResultSchema.nullable(),
   party_details: voicePartyDetailsSchema.nullable(),
+  batch_items: z.array(voiceBatchItemSchema),
   error_message: z.string().nullable(),
 });
 
 export type VoiceAction = z.infer<typeof voiceActionSchema>;
 export type VoicePartyDetails = z.infer<typeof voicePartyDetailsSchema>;
+export type VoiceBatchItem = z.infer<typeof voiceBatchItemSchema>;
 export type VoiceCustomerExtraction = z.infer<typeof voiceCustomerExtractionSchema>;
 export type VoiceSupplierExtraction = z.infer<typeof voiceSupplierExtractionSchema>;
 export type VoicePartyExtraction = z.infer<typeof voicePartyExtractionSchema>;
