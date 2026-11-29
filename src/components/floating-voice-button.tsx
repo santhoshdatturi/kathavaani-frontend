@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2Icon, MicIcon, SquareIcon, XIcon } from "lucide-react";
+import { AlertCircleIcon, Loader2Icon, MicIcon, SquareIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/hooks/use-api";
@@ -78,6 +78,31 @@ export function FloatingVoiceButton({
   } = useAudioRecorder();
 
   const awaitingBlobRef = useRef(false);
+  const errorTimerRef = useRef<number | null>(null);
+  const [isErrorShaking, setIsErrorShaking] = useState(false);
+
+  function triggerVoiceError(message: string) {
+    toast.error(message);
+    if (errorTimerRef.current !== null) {
+      window.clearTimeout(errorTimerRef.current);
+    }
+    setIsErrorShaking(false);
+    window.requestAnimationFrame(() => {
+      setIsErrorShaking(true);
+      errorTimerRef.current = window.setTimeout(() => {
+        setIsErrorShaking(false);
+        errorTimerRef.current = null;
+      }, 650);
+    });
+  }
+
+  useEffect(() => {
+    return () => {
+      if (errorTimerRef.current !== null) {
+        window.clearTimeout(errorTimerRef.current);
+      }
+    };
+  }, []);
 
   const extractMutation = useMutation({
     mutationFn: async (input: { blob: Blob; url: string; duration: number }) => {
@@ -97,6 +122,14 @@ export function FloatingVoiceButton({
     },
     onSuccess: (payload) => {
       if (payload.kind === "party") {
+        if (payload.result.action === "unknown") {
+          triggerVoiceError(
+            payload.result.error_message ??
+              "Could not understand the command. Please speak clearly again.",
+          );
+          clearRecording();
+          return;
+        }
         onExtracted?.({
           action: payload.result.action,
           type: payload.result.transaction?.type ?? null,
@@ -107,15 +140,51 @@ export function FloatingVoiceButton({
         });
         return;
       }
+
+      const voiceRes = payload.result;
+      if (voiceRes.action === "unknown") {
+        triggerVoiceError(
+          voiceRes.error_message ?? "Could not understand the command. Please speak clearly again.",
+        );
+        clearRecording();
+        return;
+      }
+
+      if (voiceRes.action === "customer_transaction") {
+        const status = voiceRes.customer_resolution?.status;
+        if (status !== "matched" && status !== "ambiguous") {
+          triggerVoiceError(
+            voiceRes.party_query
+              ? `No matching customer found for "${voiceRes.party_query}".`
+              : "Could not identify the customer. Please speak clearly again.",
+          );
+          clearRecording();
+          return;
+        }
+      }
+
+      if (voiceRes.action === "supplier_transaction") {
+        const status = voiceRes.supplier_resolution?.status;
+        if (status !== "matched" && status !== "ambiguous") {
+          triggerVoiceError(
+            voiceRes.party_query
+              ? `No matching supplier found for "${voiceRes.party_query}".`
+              : "Could not identify the supplier. Please speak clearly again.",
+          );
+          clearRecording();
+          return;
+        }
+      }
+
       onVoiceExtracted?.({
-        action: payload.result.action,
-        partyQuery: payload.result.party_query,
-        customerType: payload.result.customer_transaction?.type ?? null,
-        customerAmount: payload.result.customer_transaction?.amount ?? null,
-        supplierType: payload.result.supplier_transaction?.type ?? null,
-        supplierAmount: payload.result.supplier_transaction?.amount ?? null,
-        customerResolution: payload.result.customer_resolution,
-        supplierResolution: payload.result.supplier_resolution,
+        action: voiceRes.action,
+        partyQuery: voiceRes.party_query,
+        customerType: voiceRes.customer_transaction?.type ?? null,
+        customerAmount: voiceRes.customer_transaction?.amount ?? null,
+        supplierType: voiceRes.supplier_transaction?.type ?? null,
+        supplierAmount: voiceRes.supplier_transaction?.amount ?? null,
+        customerResolution: voiceRes.customer_resolution,
+        supplierResolution: voiceRes.supplier_resolution,
         audioBlob: payload.blob,
         audioUrl: payload.url,
         durationSeconds: payload.duration,
@@ -124,7 +193,7 @@ export function FloatingVoiceButton({
     onError: (error: unknown) => {
       const message =
         error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.REQUEST_FAILED];
-      toast.error(message);
+      triggerVoiceError(message);
       clearRecording();
     },
   });
@@ -219,12 +288,19 @@ export function FloatingVoiceButton({
     <Button
       type="button"
       size="icon"
+      variant={isErrorShaking ? "destructive" : "default"}
       disabled={disabled}
       onClick={handleStart}
       aria-label="Record voice transaction"
-      className="fixed right-5 bottom-5 z-30 size-14 rounded-full shadow-lg sm:right-8 sm:bottom-8"
+      className={`fixed right-5 bottom-5 z-30 size-14 rounded-full shadow-lg sm:right-8 sm:bottom-8 ${
+        isErrorShaking ? "animate-mic-shake" : ""
+      }`}
     >
-      <MicIcon className="size-6" aria-hidden="true" />
+      {isErrorShaking ? (
+        <AlertCircleIcon className="size-6" aria-hidden="true" />
+      ) : (
+        <MicIcon className="size-6" aria-hidden="true" />
+      )}
     </Button>
   );
 }

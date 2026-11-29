@@ -16,7 +16,6 @@ import { CustomerAvatar } from "@/components/customer-avatar";
 import { CustomerDisambiguationDialog } from "@/components/customer-disambiguation-dialog";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
 import { FloatingVoiceButton, type VoiceResultPayload } from "@/components/floating-voice-button";
-import { PartyNotFoundDialog } from "@/components/party-not-found-dialog";
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,17 +34,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
   const [activeKind, setActiveKind] = useState<"customer" | "supplier">(partyKind);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [createPreset, setCreatePreset] = useState<{
-    partyKind: "customer" | "supplier";
-    initialName: string;
-    pendingTx: {
-      defaultType: LedgerTransactionType;
-      amount: string | null;
-      audioBlob: Blob;
-      audioUrl: string;
-      durationSeconds: number;
-    } | null;
-  } | null>(null);
 
   const [pendingVoice, setPendingVoice] = useState<{
     partyKind: "customer" | "supplier";
@@ -58,26 +46,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
     durationSeconds: number;
   } | null>(null);
   const [isDisambigOpen, setIsDisambigOpen] = useState(false);
-
-  const [notFoundState, setNotFoundState] = useState<{
-    open: boolean;
-    partyKind: "customer" | "supplier";
-    query: string | null;
-    defaultType: LedgerTransactionType | null;
-    amount: string | null;
-    audioBlob: Blob | null;
-    audioUrl: string | null;
-    durationSeconds: number;
-  }>({
-    open: false,
-    partyKind,
-    query: null,
-    defaultType: null,
-    amount: null,
-    audioBlob: null,
-    audioUrl: null,
-    durationSeconds: 0,
-  });
 
   const [txDialogState, setTxDialogState] = useState<{
     open: boolean;
@@ -172,20 +140,11 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
           durationSeconds: payload.durationSeconds,
         });
         setIsDisambigOpen(true);
-        return;
       }
+      return;
+    }
 
-      toast.error("No supplier found");
-      setNotFoundState({
-        open: true,
-        partyKind: "supplier",
-        query: payload.partyQuery,
-        defaultType: payload.supplierType,
-        amount: payload.supplierAmount,
-        audioBlob: payload.audioBlob,
-        audioUrl: payload.audioUrl,
-        durationSeconds: payload.durationSeconds,
-      });
+    if (payload.action !== "customer_transaction") {
       return;
     }
 
@@ -218,20 +177,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
         durationSeconds: payload.durationSeconds,
       });
       setIsDisambigOpen(true);
-      return;
     }
-
-    toast.error("No customer found");
-    setNotFoundState({
-      open: true,
-      partyKind: "customer",
-      query: payload.partyQuery,
-      defaultType: payload.customerType,
-      amount: payload.customerAmount,
-      audioBlob: payload.audioBlob,
-      audioUrl: payload.audioUrl,
-      durationSeconds: payload.durationSeconds,
-    });
   }
 
   const detailPrefix = isSupplier ? "/suppliers" : "/customers";
@@ -243,10 +189,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
         <Button
           type="button"
           size="sm"
-          onClick={() => {
-            setCreatePreset(null);
-            setIsCreateOpen(true);
-          }}
+          onClick={() => setIsCreateOpen(true)}
           className="gap-1.5 rounded-lg"
         >
           <PlusIcon className="size-4" aria-hidden="true" />
@@ -375,10 +318,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
             {!searchQuery.trim() && (
               <Button
                 type="button"
-                onClick={() => {
-                  setCreatePreset(null);
-                  setIsCreateOpen(true);
-                }}
+                onClick={() => setIsCreateOpen(true)}
                 className="mt-1 min-h-11 gap-1.5 rounded-xl font-semibold"
               >
                 <PlusIcon className="size-4" aria-hidden="true" />
@@ -445,33 +385,8 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
 
       <CustomerFormDialog
         open={isCreateOpen}
-        onOpenChange={(open) => {
-          setIsCreateOpen(open);
-          if (!open) {
-            setCreatePreset(null);
-          }
-        }}
-        partyKind={createPreset?.partyKind ?? effectiveKind}
-        initialName={createPreset?.initialName ?? ""}
-        onSaved={(createdParty) => {
-          const preset = createPreset;
-          if (!preset?.pendingTx) {
-            return;
-          }
-          if (showTabs) {
-            setActiveKind(preset.partyKind);
-          }
-          openTransactionDialog({
-            targetKind: preset.partyKind,
-            party: createdParty,
-            defaultType: preset.pendingTx.defaultType,
-            amount: preset.pendingTx.amount,
-            audioBlob: preset.pendingTx.audioBlob,
-            audioUrl: preset.pendingTx.audioUrl,
-            durationSeconds: preset.pendingTx.durationSeconds,
-            hasMissingFields: preset.pendingTx.amount === null,
-          });
-        }}
+        onOpenChange={setIsCreateOpen}
+        partyKind={effectiveKind}
       />
 
       <CustomerDisambiguationDialog
@@ -496,36 +411,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
         }}
       />
 
-      <PartyNotFoundDialog
-        open={notFoundState.open}
-        onOpenChange={(open) => setNotFoundState((prev) => ({ ...prev, open }))}
-        partyKind={notFoundState.partyKind}
-        query={notFoundState.query}
-        amount={notFoundState.amount}
-        transactionType={notFoundState.defaultType}
-        onCreateNew={() => {
-          const targetKind = notFoundState.partyKind;
-          const fallbackType: LedgerTransactionType =
-            notFoundState.defaultType ??
-            (targetKind === "supplier" ? "credit_received" : "credit_given");
-          setCreatePreset({
-            partyKind: targetKind,
-            initialName: notFoundState.query ?? "",
-            pendingTx:
-              notFoundState.audioBlob && notFoundState.audioUrl
-                ? {
-                    defaultType: fallbackType,
-                    amount: notFoundState.amount,
-                    audioBlob: notFoundState.audioBlob,
-                    audioUrl: notFoundState.audioUrl,
-                    durationSeconds: notFoundState.durationSeconds,
-                  }
-                : null,
-          });
-          setIsCreateOpen(true);
-        }}
-      />
-
       {txDialogState.party && (
         <TransactionFormDialog
           open={txDialogState.open}
@@ -543,7 +428,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
       )}
 
       <FloatingVoiceButton
-        disabled={isCreateOpen || isDisambigOpen || notFoundState.open || txDialogState.open}
+        disabled={isCreateOpen || isDisambigOpen || txDialogState.open}
         onVoiceExtracted={handleVoiceExtracted}
       />
     </AppShell>

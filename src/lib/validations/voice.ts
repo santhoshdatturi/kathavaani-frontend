@@ -27,11 +27,13 @@ export const voiceSupplierTransactionDataSchema = z.object({
 export const voiceCustomerExtractionSchema = z.object({
   action: voiceActionSchema,
   transaction: voiceCustomerTransactionDataSchema.nullable(),
+  error_message: z.string().nullable(),
 });
 
 export const voiceSupplierExtractionSchema = z.object({
   action: voiceActionSchema,
   transaction: voiceSupplierTransactionDataSchema.nullable(),
+  error_message: z.string().nullable(),
 });
 
 export const voiceResponseSchema = z.object({
@@ -41,6 +43,7 @@ export const voiceResponseSchema = z.object({
   supplier_transaction: voiceSupplierTransactionDataSchema.nullable(),
   customer_resolution: customerResolutionResultSchema.nullable(),
   supplier_resolution: supplierResolutionResultSchema.nullable(),
+  error_message: z.string().nullable(),
 });
 
 export type VoiceAction = z.infer<typeof voiceActionSchema>;
