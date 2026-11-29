@@ -16,12 +16,18 @@ import type {
   LedgerTransactionType,
   SupplierTransactionType,
 } from "@/lib/validations/transaction";
-import type { VoiceAction, VoiceBatchItem, VoicePartyDetails } from "@/lib/validations/voice";
+import type {
+  VoiceAction,
+  VoiceBatchItem,
+  VoicePartyDetails,
+  VoiceReminderPayload,
+} from "@/lib/validations/voice";
 
 export interface VoiceExtractionPayload {
   action: VoiceAction;
   type: LedgerTransactionType | null;
   amount: string | null;
+  reminder?: VoiceReminderPayload | null;
   audioBlob: Blob;
   audioUrl: string;
   durationSeconds: number;
@@ -38,6 +44,7 @@ export interface VoiceResultPayload {
   supplierResolution: SupplierResolutionResult | null;
   partyDetails: VoicePartyDetails | null;
   batchItems: VoiceBatchItem[];
+  reminder: VoiceReminderPayload | null;
   audioBlob: Blob;
   audioUrl: string;
   durationSeconds: number;
@@ -132,10 +139,30 @@ export function FloatingVoiceButton({
           clearRecording();
           return;
         }
+        if (payload.result.action === "payment_request") {
+          const rem = "reminder" in payload.result ? payload.result.reminder : null;
+          if (!rem || rem.entries.length === 0) {
+            triggerVoiceError("This customer has no pending dues.");
+            clearRecording();
+            return;
+          }
+          clearRecording();
+          onExtracted?.({
+            action: payload.result.action,
+            type: null,
+            amount: null,
+            reminder: rem,
+            audioBlob: payload.blob,
+            audioUrl: payload.url,
+            durationSeconds: payload.duration,
+          });
+          return;
+        }
         onExtracted?.({
           action: payload.result.action,
           type: payload.result.transaction?.type ?? null,
           amount: payload.result.transaction?.amount ?? null,
+          reminder: null,
           audioBlob: payload.blob,
           audioUrl: payload.url,
           durationSeconds: payload.duration,
@@ -169,6 +196,7 @@ export function FloatingVoiceButton({
           supplierResolution: null,
           partyDetails: voiceRes.party_details ?? null,
           batchItems: [],
+          reminder: null,
           audioBlob: payload.blob,
           audioUrl: payload.url,
           durationSeconds: payload.duration,
@@ -213,6 +241,7 @@ export function FloatingVoiceButton({
           supplierResolution: null,
           partyDetails: null,
           batchItems: voiceRes.batch_items,
+          reminder: null,
           audioBlob: payload.blob,
           audioUrl: payload.url,
           durationSeconds: payload.duration,
@@ -258,6 +287,47 @@ export function FloatingVoiceButton({
           supplierResolution: voiceRes.supplier_resolution,
           partyDetails: null,
           batchItems: [],
+          reminder: null,
+          audioBlob: payload.blob,
+          audioUrl: payload.url,
+          durationSeconds: payload.duration,
+        });
+        return;
+      }
+
+      if (voiceRes.action === "payment_request") {
+        const rem = voiceRes.reminder;
+        const custRes = voiceRes.customer_resolution;
+        if (rem?.mode === "single" && voiceRes.party_query) {
+          if (custRes?.status !== "matched" && custRes?.status !== "ambiguous") {
+            triggerVoiceError(`No matching customer found for "${voiceRes.party_query}".`);
+            clearRecording();
+            return;
+          }
+          if (custRes.status === "matched" && (rem.entries.length ?? 0) === 0) {
+            const name = custRes.customer?.name ?? voiceRes.party_query;
+            triggerVoiceError(`${name} has no pending dues.`);
+            clearRecording();
+            return;
+          }
+        } else if (!rem || rem.entries.length === 0) {
+          triggerVoiceError("No customers currently have matching pending dues.");
+          clearRecording();
+          return;
+        }
+        clearRecording();
+        onVoiceExtracted?.({
+          action: voiceRes.action,
+          partyQuery: voiceRes.party_query,
+          customerType: null,
+          customerAmount: null,
+          supplierType: null,
+          supplierAmount: null,
+          customerResolution: voiceRes.customer_resolution,
+          supplierResolution: null,
+          partyDetails: null,
+          batchItems: [],
+          reminder: rem,
           audioBlob: payload.blob,
           audioUrl: payload.url,
           durationSeconds: payload.duration,
@@ -302,6 +372,7 @@ export function FloatingVoiceButton({
         supplierResolution: voiceRes.supplier_resolution,
         partyDetails: null,
         batchItems: [],
+        reminder: null,
         audioBlob: payload.blob,
         audioUrl: payload.url,
         durationSeconds: payload.duration,

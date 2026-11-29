@@ -16,7 +16,7 @@ interface CustomerDisambiguationDialogProps {
   partyKind?: "customer" | "supplier";
   candidates?: Party[];
   typedCandidates?: CandidateOption[];
-  mode?: "transaction" | "search";
+  mode?: "transaction" | "search" | "reminder";
   query: string | null;
   onSelect: (party: Party, partyKind: "customer" | "supplier") => void;
 }
@@ -34,6 +34,7 @@ export function CustomerDisambiguationDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const isSearch = mode === "search";
+  const isReminder = mode === "reminder";
   const items: CandidateOption[] =
     typedCandidates ?? candidates.map((party) => ({ partyKind, party }));
   const hasCustomers = items.some((item) => item.partyKind === "customer");
@@ -46,14 +47,18 @@ export function CustomerDisambiguationDialog({
       : hasSuppliers && !hasCustomers
         ? "Open supplier"
         : "Open customer"
-    : partyKind === "supplier"
-      ? "Select supplier"
-      : "Select customer";
+    : isReminder
+      ? "Remind customer"
+      : partyKind === "supplier"
+        ? "Select supplier"
+        : "Select customer";
 
   const subtitle = query
     ? isSearch
       ? `Multiple matches for ${query} — tap to open`
-      : `Multiple matches for ${query}`
+      : isReminder
+        ? `Multiple matches for ${query} — tap to draft reminder`
+        : `Multiple matches for ${query}`
     : isMixed
       ? "Multiple matching customers and suppliers"
       : partyKind === "supplier"

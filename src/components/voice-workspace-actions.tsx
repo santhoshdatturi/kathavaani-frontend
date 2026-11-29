@@ -1,5 +1,6 @@
 import { useImperativeHandle, useState, type Ref } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { BatchVoiceReviewDialog } from "@/components/batch-voice-review-dialog";
 import {
   CustomerDisambiguationDialog,
@@ -7,10 +8,13 @@ import {
 } from "@/components/customer-disambiguation-dialog";
 import { CustomerFormDialog } from "@/components/customer-form-dialog";
 import { FloatingVoiceButton, type VoiceResultPayload } from "@/components/floating-voice-button";
+import { PaymentReminderDialog } from "@/components/payment-reminder-dialog";
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
+import { useApi } from "@/hooks/use-api";
+import { getSafeErrorMessage } from "@/lib/toast";
 import type { Party } from "@/lib/validations/customer";
 import type { LedgerTransactionType } from "@/lib/validations/transaction";
-import type { VoiceBatchItem } from "@/lib/validations/voice";
+import type { VoiceBatchItem, VoiceReminderPayload } from "@/lib/validations/voice";
 
 export interface VoiceWorkspaceActionsHandle {
   openCreateDialog: (
@@ -29,6 +33,7 @@ export function VoiceWorkspaceActions({
   ref,
 }: VoiceWorkspaceActionsProps) {
   const navigate = useNavigate();
+  const api = useApi();
 
   const [createDialogState, setCreateDialogState] = useState<{
     open: boolean;
@@ -87,6 +92,22 @@ export function VoiceWorkspaceActions({
     durationSeconds: 0,
   });
 
+  const [pendingReminder, setPendingReminder] = useState<{
+    query: string | null;
+    tone: "polite" | "firm";
+    candidates: Party[];
+  } | null>(null);
+
+  const [reminderDialogState, setReminderDialogState] = useState<{
+    reminderKey: number;
+    open: boolean;
+    payload: VoiceReminderPayload | null;
+  }>({
+    reminderKey: 0,
+    open: false,
+    payload: null,
+  });
+
   function openCreateDialog(
     targetKind: "customer" | "supplier",
     prefill?: { name?: string | null; phone?: string | null; aliases_text?: string | null },
@@ -126,6 +147,31 @@ export function VoiceWorkspaceActions({
   }
 
   function handleVoiceExtracted(payload: VoiceResultPayload) {
+    if (payload.action === "payment_request") {
+      if (payload.reminder && payload.reminder.entries.length > 0) {
+        setReminderDialogState((prev) => ({
+          reminderKey: prev.reminderKey + 1,
+          open: true,
+          payload: payload.reminder,
+        }));
+        return;
+      }
+      if (
+        payload.customerResolution?.status === "ambiguous" &&
+        payload.customerResolution.candidates.length > 0
+      ) {
+        setPendingVoice(null);
+        setPendingSearch(null);
+        setPendingReminder({
+          query: payload.partyQuery,
+          tone: payload.reminder?.tone ?? "polite",
+          candidates: payload.customerResolution.candidates,
+        });
+        setIsDisambigOpen(true);
+      }
+      return;
+    }
+
     if (payload.action === "batch" && payload.batchItems.length > 0) {
       setBatchDialogState((prev) => ({
         batchKey: prev.batchKey + 1,
@@ -274,14 +320,42 @@ export function VoiceWorkspaceActions({
           setIsDisambigOpen(open);
           if (!open) {
             setPendingSearch(null);
+            setPendingReminder(null);
           }
         }}
-        partyKind={pendingVoice?.partyKind ?? "customer"}
-        candidates={pendingVoice?.candidates ?? []}
+        partyKind={pendingReminder ? "customer" : (pendingVoice?.partyKind ?? "customer")}
+        candidates={pendingReminder ? pendingReminder.candidates : (pendingVoice?.candidates ?? [])}
         typedCandidates={pendingSearch?.items}
-        mode={pendingSearch ? "search" : "transaction"}
-        query={pendingSearch ? pendingSearch.query : (pendingVoice?.query ?? null)}
+        mode={pendingSearch ? "search" : pendingReminder ? "reminder" : "transaction"}
+        query={
+          pendingSearch
+            ? pendingSearch.query
+            : pendingReminder
+              ? pendingReminder.query
+              : (pendingVoice?.query ?? null)
+        }
         onSelect={(party, selectedKind) => {
+          if (pendingReminder) {
+            const tone = pendingReminder.tone;
+            const bal = Number.parseFloat(party.outstanding_balance) || 0;
+            if (bal <= 0) {
+              toast.error(`${party.name} has no pending dues.`);
+              return;
+            }
+            void api
+              .draftReminders({ customerIds: [party.id], tone })
+              .then((drafted) => {
+                setReminderDialogState((prev) => ({
+                  reminderKey: prev.reminderKey + 1,
+                  open: true,
+                  payload: drafted,
+                }));
+              })
+              .catch((error: unknown) => {
+                toast.error(getSafeErrorMessage(error));
+              });
+            return;
+          }
           if (pendingSearch) {
             void navigate(
               `/${selectedKind === "supplier" ? "suppliers" : "customers"}/${party.id}`,
@@ -331,9 +405,22 @@ export function VoiceWorkspaceActions({
         />
       )}
 
+      {reminderDialogState.open && reminderDialogState.payload && (
+        <PaymentReminderDialog
+          key={reminderDialogState.reminderKey}
+          open={reminderDialogState.open}
+          onOpenChange={(open) => setReminderDialogState((prev) => ({ ...prev, open }))}
+          initialPayload={reminderDialogState.payload}
+        />
+      )}
+
       <FloatingVoiceButton
         disabled={
-          createDialogState.open || isDisambigOpen || txDialogState.open || batchDialogState.open
+          createDialogState.open ||
+          isDisambigOpen ||
+          txDialogState.open ||
+          batchDialogState.open ||
+          reminderDialogState.open
         }
         onVoiceExtracted={handleVoiceExtracted}
       />

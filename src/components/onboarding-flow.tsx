@@ -1,7 +1,15 @@
 import { useState } from "react";
-import { CheckIcon, LanguagesIcon, Loader2Icon, MicIcon, ShieldCheckIcon } from "lucide-react";
+import {
+  CheckIcon,
+  LanguagesIcon,
+  Loader2Icon,
+  MicIcon,
+  ShieldCheckIcon,
+  StoreIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useUpdatePreferences } from "@/hooks/use-preferences";
 import {
   getOnboardingCopy,
@@ -9,7 +17,7 @@ import {
   type SupportedLanguageCode,
 } from "@/lib/languages";
 import { cn } from "@/lib/utils";
-import type { UserPreferences } from "@/lib/validations/preferences";
+import { UPI_ID_REGEX, type UserPreferences } from "@/lib/validations/preferences";
 
 interface OnboardingFlowProps {
   initialPreferences?: UserPreferences;
@@ -28,16 +36,39 @@ export function OnboardingFlow({
   const [recordingConsent, setRecordingConsent] = useState<boolean>(
     initialPreferences?.voice_recording_consent ?? false,
   );
+  const [shopName, setShopName] = useState<string>(initialPreferences?.shop_name ?? "");
+  const [upiId, setUpiId] = useState<string>(initialPreferences?.upi_id ?? "");
+  const [shopError, setShopError] = useState<string | null>(null);
+  const [upiError, setUpiError] = useState<string | null>(null);
 
+  const isOnboarding = mode === "onboarding";
   const updatePreferences = useUpdatePreferences();
   const copy = getOnboardingCopy(selectedLanguage);
 
   function handleSave() {
+    const trimmedShop = shopName.trim();
+    const trimmedUpi = upiId.trim();
+    if (isOnboarding && !trimmedShop) {
+      setShopError("Shop name is required for payment reminders and QR receipts.");
+      return;
+    }
+    setShopError(null);
+    if (isOnboarding && !trimmedUpi) {
+      setUpiError("UPI ID is required to generate payment QR codes (e.g. srisai@okicici).");
+      return;
+    }
+    if (trimmedUpi && !UPI_ID_REGEX.test(trimmedUpi)) {
+      setUpiError("Enter a valid UPI ID (e.g. srisai@okicici).");
+      return;
+    }
+    setUpiError(null);
     updatePreferences.mutate(
       {
         preferred_language: selectedLanguage,
         onboarding_completed: true,
         voice_recording_consent: recordingConsent,
+        shop_name: trimmedShop || null,
+        upi_id: trimmedUpi || null,
       },
       {
         onSuccess: () => {
@@ -136,6 +167,57 @@ export function OnboardingFlow({
                 )}
               />
             </button>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-3 rounded-xl border border-border bg-background p-4">
+          <div className="flex items-start gap-3">
+            <StoreIcon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium text-foreground">Shop & UPI payment details</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Used to brand payment reminders and auto-generate UPI QR codes for customers.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label htmlFor="pref-shop-name" className="text-xs font-medium text-foreground">
+                Shop / Business name{isOnboarding ? " *" : ""}
+              </label>
+              <Input
+                id="pref-shop-name"
+                value={shopName}
+                placeholder="e.g. Sri Sai Kirana"
+                aria-invalid={Boolean(shopError)}
+                onChange={(e) => {
+                  setShopName(e.target.value);
+                  if (shopError) {
+                    setShopError(null);
+                  }
+                }}
+              />
+              {shopError && <p className="text-xs text-destructive">{shopError}</p>}
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="pref-upi-id" className="text-xs font-medium text-foreground">
+                UPI ID{isOnboarding ? " *" : ""}
+              </label>
+              <Input
+                id="pref-upi-id"
+                value={upiId}
+                placeholder="e.g. srisai@okicici"
+                aria-invalid={Boolean(upiError)}
+                onChange={(e) => {
+                  setUpiId(e.target.value);
+                  if (upiError) {
+                    setUpiError(null);
+                  }
+                }}
+              />
+              {upiError && <p className="text-xs text-destructive">{upiError}</p>}
+            </div>
           </div>
         </div>
 

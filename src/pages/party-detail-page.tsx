@@ -4,6 +4,7 @@ import {
   ArchiveIcon,
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  BellRingIcon,
   Loader2Icon,
   PencilIcon,
   PhoneIcon,
@@ -18,14 +19,18 @@ import {
   FloatingVoiceButton,
   type VoiceExtractionPayload,
 } from "@/components/floating-voice-button";
+import { PaymentReminderDialog } from "@/components/payment-reminder-dialog";
 import { TransactionFormDialog } from "@/components/transaction-form-dialog";
 import { Button } from "@/components/ui/button";
 import { VoiceNotePlayer } from "@/components/voice-note-player";
+import { useApi } from "@/hooks/use-api";
 import { useArchiveCustomer, useCustomer } from "@/hooks/use-customers";
 import { useArchiveSupplier, useSupplier } from "@/hooks/use-suppliers";
 import { useCustomerTransactions, useSupplierTransactions } from "@/hooks/use-transactions";
 import { formatINR } from "@/lib/format";
+import { getSafeErrorMessage } from "@/lib/toast";
 import type { LedgerTransactionType } from "@/lib/validations/transaction";
+import type { VoiceReminderPayload } from "@/lib/validations/voice";
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -43,9 +48,16 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
   const isSupplier = partyKind === "supplier";
   const partyId = isSupplier ? supplierId : customerId;
   const navigate = useNavigate();
+  const api = useApi();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+  const [isDraftingReminder, setIsDraftingReminder] = useState(false);
+  const [reminderDialogState, setReminderDialogState] = useState<{
+    key: number;
+    open: boolean;
+    payload: VoiceReminderPayload | null;
+  }>({ key: 0, open: false, payload: null });
   const [txDialogState, setTxDialogState] = useState<{
     open: boolean;
     defaultType: LedgerTransactionType;
@@ -76,6 +88,14 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
   const activeArchive = isSupplier ? archiveSupplier : archiveCustomer;
 
   function handleVoiceExtracted(payload: VoiceExtractionPayload) {
+    if (payload.action === "payment_request" && payload.reminder) {
+      setReminderDialogState((prev) => ({
+        key: prev.key + 1,
+        open: true,
+        payload: payload.reminder ?? null,
+      }));
+      return;
+    }
     setTxDialogState({
       open: true,
       defaultType: payload.type ?? (isSupplier ? "credit_received" : "credit_given"),
@@ -84,6 +104,32 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
       initialAudioUrl: payload.audioUrl,
       initialAudioDurationSeconds: payload.durationSeconds,
     });
+  }
+
+  async function handleOpenReminder() {
+    if (!partyId || isSupplier || isDraftingReminder) {
+      return;
+    }
+    setIsDraftingReminder(true);
+    try {
+      const drafted = await api.draftReminders({
+        customerIds: [partyId],
+        amountMode: "full",
+      });
+      if (drafted.entries.length === 0) {
+        toast.error("No pending dues to remind for this customer.");
+        return;
+      }
+      setReminderDialogState((prev) => ({
+        key: prev.key + 1,
+        open: true,
+        payload: drafted,
+      }));
+    } catch (error: unknown) {
+      toast.error(getSafeErrorMessage(error));
+    } finally {
+      setIsDraftingReminder(false);
+    }
   }
 
   useEffect(() => {
@@ -257,7 +303,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
             </div>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4">
+          <div className="mt-5 flex items-center gap-2.5 border-t border-border pt-4">
             <Button
               type="button"
               variant="outline"
@@ -267,11 +313,31 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                   defaultType: isSupplier ? "credit_received" : "credit_given",
                 })
               }
-              className="min-h-12 gap-2 rounded-xl font-semibold"
+              className="min-h-12 flex-1 gap-2 rounded-xl font-semibold"
             >
               <ArrowUpRightIcon className="size-4 text-destructive" aria-hidden="true" />
               <span>{isSupplier ? "Add credit owed" : "Add credit"}</span>
             </Button>
+
+            {!isSupplier && isPositive && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                disabled={isDraftingReminder}
+                aria-label="Send payment reminder"
+                title="Send payment reminder"
+                onClick={() => void handleOpenReminder()}
+                className="size-12 shrink-0 rounded-xl border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary"
+              >
+                {isDraftingReminder ? (
+                  <Loader2Icon className="size-5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <BellRingIcon className="size-5" aria-hidden="true" />
+                )}
+              </Button>
+            )}
+
             <Button
               type="button"
               onClick={() =>
@@ -280,7 +346,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                   defaultType: isSupplier ? "payment_made" : "payment_received",
                 })
               }
-              className="min-h-12 gap-2 rounded-xl font-semibold"
+              className="min-h-12 flex-1 gap-2 rounded-xl font-semibold"
             >
               <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
               <span>Record payment</span>
@@ -387,10 +453,19 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
         initialAudioDurationSeconds={txDialogState.initialAudioDurationSeconds}
       />
 
+      {reminderDialogState.open && reminderDialogState.payload && (
+        <PaymentReminderDialog
+          key={reminderDialogState.key}
+          open={reminderDialogState.open}
+          onOpenChange={(open) => setReminderDialogState((prev) => ({ ...prev, open }))}
+          initialPayload={reminderDialogState.payload}
+        />
+      )}
+
       <FloatingVoiceButton
         partyKind={partyKind}
         customerId={party.id}
-        disabled={txDialogState.open || isEditOpen || isArchiveOpen}
+        disabled={txDialogState.open || isEditOpen || isArchiveOpen || reminderDialogState.open}
         onExtracted={handleVoiceExtracted}
       />
 

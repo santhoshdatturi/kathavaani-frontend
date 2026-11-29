@@ -43,13 +43,16 @@ import {
   type SupplierTransaction,
   type SupplierTransactionCreatePayload,
 } from "@/lib/validations/transaction";
+import type { SupportedLanguageCode } from "@/lib/languages";
 import {
   voiceCustomerExtractionSchema,
   voicePartyExtractionSchema,
+  voiceReminderPayloadSchema,
   voiceResponseSchema,
   voiceSupplierExtractionSchema,
   type VoiceCustomerExtraction,
   type VoicePartyExtraction,
+  type VoiceReminderPayload,
   type VoiceResponse,
   type VoiceSupplierExtraction,
 } from "@/lib/validations/voice";
@@ -368,6 +371,26 @@ export function createApiClient(getToken: TokenGetter) {
         method: "POST",
         body: formData,
         schema: voicePartyExtractionSchema,
+      });
+    },
+
+    draftReminders(payload: {
+      customerIds: string[];
+      tone?: "polite" | "firm";
+      amountMode?: "open" | "specified" | "full";
+      requestedAmount?: string;
+      language?: SupportedLanguageCode;
+    }): Promise<VoiceReminderPayload> {
+      return request("/reminders/draft", {
+        method: "POST",
+        body: JSON.stringify({
+          customer_ids: payload.customerIds,
+          tone: payload.tone ?? "polite",
+          ...(payload.amountMode ? { amount_mode: payload.amountMode } : {}),
+          ...(payload.requestedAmount ? { requested_amount: payload.requestedAmount } : {}),
+          ...(payload.language ? { language: payload.language } : {}),
+        }),
+        schema: voiceReminderPayloadSchema,
       });
     },
 

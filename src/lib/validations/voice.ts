@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   customerResolutionResultSchema,
+  customerSchema,
   supplierResolutionResultSchema,
 } from "@/lib/validations/customer";
 import {
@@ -17,6 +18,7 @@ export const voiceActionSchema = z.enum([
   "search_customer",
   "search_supplier",
   "search_party",
+  "payment_request",
   "batch",
   "unknown",
 ]);
@@ -38,9 +40,27 @@ export const voicePartyDetailsSchema = z.object({
   aliases_text: z.string().nullable(),
 });
 
+export const voiceReminderCustomerEntrySchema = z.object({
+  customer: customerSchema,
+  requested_amount: z.string().nullable(),
+  message: z.string(),
+});
+
+export const voiceReminderPayloadSchema = z.object({
+  mode: z.enum(["single", "filtered"]),
+  amount_mode: z.enum(["open", "specified", "full"]),
+  tone: z.enum(["polite", "firm"]),
+  min_amount: z.string().nullable(),
+  top_n: z.number().nullable(),
+  shop_name: z.string().nullable(),
+  upi_id: z.string().nullable(),
+  entries: z.array(voiceReminderCustomerEntrySchema),
+});
+
 export const voiceCustomerExtractionSchema = z.object({
   action: voiceActionSchema,
   transaction: voiceCustomerTransactionDataSchema.nullable(),
+  reminder: voiceReminderPayloadSchema.nullable(),
   error_message: z.string().nullable(),
 });
 
@@ -74,12 +94,15 @@ export const voiceResponseSchema = z.object({
   supplier_resolution: supplierResolutionResultSchema.nullable(),
   party_details: voicePartyDetailsSchema.nullable(),
   batch_items: z.array(voiceBatchItemSchema),
+  reminder: voiceReminderPayloadSchema.nullable(),
   error_message: z.string().nullable(),
 });
 
 export type VoiceAction = z.infer<typeof voiceActionSchema>;
 export type VoicePartyDetails = z.infer<typeof voicePartyDetailsSchema>;
 export type VoiceBatchItem = z.infer<typeof voiceBatchItemSchema>;
+export type VoiceReminderCustomerEntry = z.infer<typeof voiceReminderCustomerEntrySchema>;
+export type VoiceReminderPayload = z.infer<typeof voiceReminderPayloadSchema>;
 export type VoiceCustomerExtraction = z.infer<typeof voiceCustomerExtractionSchema>;
 export type VoiceSupplierExtraction = z.infer<typeof voiceSupplierExtractionSchema>;
 export type VoicePartyExtraction = z.infer<typeof voicePartyExtractionSchema>;
