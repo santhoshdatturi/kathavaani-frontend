@@ -16,6 +16,12 @@ import {
   type SupplierUpdatePayload,
 } from "@/lib/validations/customer";
 import {
+  dashboardHistorySchema,
+  dashboardSummarySchema,
+  type DashboardRecentTransaction,
+  type DashboardSummary,
+} from "@/lib/validations/dashboard";
+import {
   downloadUrlResponseSchema,
   storedFileSchema,
   uploadUrlResponseSchema,
@@ -137,6 +143,33 @@ export function createApiClient(getToken: TokenGetter) {
       });
     },
 
+    getDashboard(days = 14): Promise<DashboardSummary> {
+      return request(`/dashboard?days=${days}`, {
+        schema: dashboardSummarySchema,
+      });
+    },
+
+    getHistory(options?: {
+      partyKind?: "customer" | "supplier";
+      limit?: number;
+      offset?: number;
+    }): Promise<DashboardRecentTransaction[]> {
+      const params = new URLSearchParams();
+      if (options?.partyKind) {
+        params.set("party_kind", options.partyKind);
+      }
+      if (options?.limit !== undefined) {
+        params.set("limit", String(options.limit));
+      }
+      if (options?.offset !== undefined) {
+        params.set("offset", String(options.offset));
+      }
+      const qs = params.toString();
+      return request(`/transactions${qs ? `?${qs}` : ""}`, {
+        schema: dashboardHistorySchema,
+      });
+    },
+
     listCustomers(query?: string): Promise<Customer[]> {
       const params = new URLSearchParams();
       if (query && query.trim()) {
@@ -249,7 +282,7 @@ export function createApiClient(getToken: TokenGetter) {
         params.set("customer_id", customerId);
       }
       const qs = params.toString();
-      return request(`/customer-transactions${qs ? `?${qs}` : ""}`, {
+      return request(`/transactions/customer${qs ? `?${qs}` : ""}`, {
         schema: z.array(customerTransactionSchema),
       });
     },
@@ -257,7 +290,7 @@ export function createApiClient(getToken: TokenGetter) {
     createCustomerTransaction(
       payload: CustomerTransactionCreatePayload,
     ): Promise<CustomerTransaction> {
-      return request("/customer-transactions", {
+      return request("/transactions/customer", {
         method: "POST",
         body: JSON.stringify(payload),
         schema: customerTransactionSchema,
@@ -270,7 +303,7 @@ export function createApiClient(getToken: TokenGetter) {
         params.set("supplier_id", supplierId);
       }
       const qs = params.toString();
-      return request(`/supplier-transactions${qs ? `?${qs}` : ""}`, {
+      return request(`/transactions/supplier${qs ? `?${qs}` : ""}`, {
         schema: z.array(supplierTransactionSchema),
       });
     },
@@ -278,7 +311,7 @@ export function createApiClient(getToken: TokenGetter) {
     createSupplierTransaction(
       payload: SupplierTransactionCreatePayload,
     ): Promise<SupplierTransaction> {
-      return request("/supplier-transactions", {
+      return request("/transactions/supplier", {
         method: "POST",
         body: JSON.stringify(payload),
         schema: supplierTransactionSchema,

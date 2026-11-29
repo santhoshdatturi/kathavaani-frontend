@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/hooks/use-api";
 import { CUSTOMERS_QUERY_KEY } from "@/hooks/use-customers";
+import { DASHBOARD_QUERY_KEY } from "@/hooks/use-dashboard";
 import { SUPPLIERS_QUERY_KEY } from "@/hooks/use-suppliers";
 import { showSafeMutationError } from "@/lib/toast";
 import type {
@@ -33,6 +34,7 @@ export function useCreateCustomerTransaction(customerId: string) {
     onSuccess: (created: CustomerTransaction) => {
       void queryClient.invalidateQueries({ queryKey: CUSTOMER_TRANSACTIONS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
       void queryClient.invalidateQueries({
         queryKey: [...CUSTOMERS_QUERY_KEY, "detail", created.customer_id],
       });
@@ -64,6 +66,7 @@ export function useCreateSupplierTransaction(supplierId: string) {
     onSuccess: (created: SupplierTransaction) => {
       void queryClient.invalidateQueries({ queryKey: SUPPLIER_TRANSACTIONS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: SUPPLIERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
       void queryClient.invalidateQueries({
         queryKey: [...SUPPLIERS_QUERY_KEY, "detail", created.supplier_id],
       });

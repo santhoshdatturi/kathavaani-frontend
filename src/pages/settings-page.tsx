@@ -9,7 +9,7 @@ export function SettingsPage() {
   const { data: preferences, isLoading } = usePreferences(true);
 
   return (
-    <AppShell crumbs={[{ label: "Home", to: "/" }, { label: "Preferences" }]}>
+    <AppShell crumbs={[{ label: "Ledger", to: "/ledger" }, { label: "Preferences" }]}>
       {isLoading || !preferences ? (
         <div className="flex items-center gap-2 rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
           <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
@@ -19,7 +19,7 @@ export function SettingsPage() {
         <OnboardingFlow
           initialPreferences={preferences}
           mode="settings"
-          onCompleted={() => navigate("/")}
+          onCompleted={() => navigate("/ledger")}
         />
       )}
     </AppShell>

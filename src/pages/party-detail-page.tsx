@@ -115,14 +115,15 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
         archiveDialogRef.current?.close();
         setIsArchiveOpen(false);
         toast.success(isSupplier ? "Supplier archived" : "Customer archived");
-        void navigate(isSupplier ? "/suppliers" : "/");
+        void navigate(isSupplier ? "/ledger?tab=supplier" : "/ledger");
       },
     });
   }
 
-  const rootCrumb = isSupplier
-    ? { label: "Suppliers", to: "/suppliers" }
-    : { label: "Home", to: "/" };
+  const rootCrumb = {
+    label: "Ledger",
+    to: isSupplier ? "/ledger?tab=supplier" : "/ledger",
+  };
 
   if (partyQuery.isLoading) {
     return (

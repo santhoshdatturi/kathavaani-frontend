@@ -1,5 +1,5 @@
 import { UserButton } from "@clerk/react";
-import { HomeIcon, Settings2Icon, TruckIcon } from "lucide-react";
+import { HistoryIcon, LayoutDashboardIcon, Settings2Icon, UsersIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { BrandWordmark } from "@/components/brand-wordmark";
@@ -20,14 +20,19 @@ import {
 
 const NAV_ITEMS = [
   {
-    title: "Home",
-    to: "/",
-    icon: HomeIcon,
+    title: "Ledger",
+    to: "/ledger",
+    icon: UsersIcon,
   },
   {
-    title: "Suppliers",
-    to: "/suppliers",
-    icon: TruckIcon,
+    title: "Dashboard",
+    to: "/dashboard",
+    icon: LayoutDashboardIcon,
+  },
+  {
+    title: "History",
+    to: "/history",
+    icon: HistoryIcon,
   },
   {
     title: "Preferences",
@@ -43,7 +48,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="flex h-12 shrink-0 flex-row items-center gap-2 overflow-hidden border-b border-sidebar-border px-3 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
         <Link
-          to="/"
+          to="/ledger"
           aria-label="Khatha Vaani"
           className="flex min-w-0 items-center gap-2 text-sidebar-foreground"
         >
@@ -66,8 +71,8 @@ export function AppSidebar() {
                 const Icon = item.icon;
                 const isActive =
                   pathname === item.to ||
-                  (item.to === "/" && pathname.startsWith("/customers/")) ||
-                  (item.to === "/suppliers" && pathname.startsWith("/suppliers/"));
+                  (item.to === "/ledger" &&
+                    (pathname.startsWith("/customers/") || pathname.startsWith("/suppliers/")));
                 return (
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/hooks/use-api";
+import { DASHBOARD_QUERY_KEY } from "@/hooks/use-dashboard";
 import { showSafeMutationError } from "@/lib/toast";
 import type {
   Customer,
@@ -38,6 +39,7 @@ export function useCreateCustomer() {
     mutationFn: (payload: CustomerCreatePayload) => api.createCustomer(payload),
     onSuccess: (created: Customer) => {
       void queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
       queryClient.setQueryData([...CUSTOMERS_QUERY_KEY, "detail", created.id], created);
     },
     onError: showSafeMutationError,
@@ -52,6 +54,7 @@ export function useUpdateCustomer(customerId: string) {
     mutationFn: (payload: CustomerUpdatePayload) => api.updateCustomer(customerId, payload),
     onSuccess: (updated: Customer) => {
       void queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
       queryClient.setQueryData([...CUSTOMERS_QUERY_KEY, "detail", updated.id], updated);
     },
     onError: showSafeMutationError,
@@ -80,6 +83,7 @@ export function useArchiveCustomer() {
     mutationFn: (customerId: string) => api.archiveCustomer(customerId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
     onError: showSafeMutationError,
   });
