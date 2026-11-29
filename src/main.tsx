@@ -40,7 +40,7 @@ const appTree = (
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         )}
-        <Toaster position="bottom-right" />
+        <Toaster position="top-right" />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

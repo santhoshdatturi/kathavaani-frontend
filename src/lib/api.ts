@@ -2,24 +2,19 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { AppErrorCode, ERROR_MESSAGES, resolveSafeErrorMessage } from "@/lib/errors";
 import {
+  customerResolutionResultSchema,
   customerSchema,
-  entityResolutionResultSchema,
+  supplierResolutionResultSchema,
+  supplierSchema,
   type Customer,
   type CustomerCreatePayload,
+  type CustomerResolutionResult,
   type CustomerUpdatePayload,
-  type EntityResolutionResult,
+  type Supplier,
+  type SupplierCreatePayload,
+  type SupplierResolutionResult,
+  type SupplierUpdatePayload,
 } from "@/lib/validations/customer";
-import {
-  transactionSchema,
-  type Transaction,
-  type TransactionCreatePayload,
-} from "@/lib/validations/transaction";
-import {
-  voiceCustomerExtractionSchema,
-  voiceHomeResponseSchema,
-  type VoiceCustomerExtraction,
-  type VoiceHomeResponse,
-} from "@/lib/validations/voice";
 import {
   downloadUrlResponseSchema,
   storedFileSchema,
@@ -34,6 +29,22 @@ import {
   type UserPreferences,
   type UserPreferencesUpdate,
 } from "@/lib/validations/preferences";
+import {
+  customerTransactionSchema,
+  supplierTransactionSchema,
+  type CustomerTransaction,
+  type CustomerTransactionCreatePayload,
+  type SupplierTransaction,
+  type SupplierTransactionCreatePayload,
+} from "@/lib/validations/transaction";
+import {
+  voiceCustomerExtractionSchema,
+  voiceResponseSchema,
+  voiceSupplierExtractionSchema,
+  type VoiceCustomerExtraction,
+  type VoiceResponse,
+  type VoiceSupplierExtraction,
+} from "@/lib/validations/voice";
 
 export class ApiError extends Error {
   readonly code: string;
@@ -169,50 +180,136 @@ export function createApiClient(getToken: TokenGetter) {
       return request<void>(`/customers/${customerId}`, { method: "DELETE" });
     },
 
-    resolveCustomer(query: string): Promise<EntityResolutionResult> {
+    resolveCustomer(query: string): Promise<CustomerResolutionResult> {
       return request("/customers/resolve", {
         method: "POST",
         body: JSON.stringify({ query }),
-        schema: entityResolutionResultSchema,
+        schema: customerResolutionResultSchema,
       });
     },
 
-    listTransactions(customerId?: string): Promise<Transaction[]> {
+    listSuppliers(query?: string): Promise<Supplier[]> {
+      const params = new URLSearchParams();
+      if (query && query.trim()) {
+        params.set("q", query.trim());
+      }
+      const qs = params.toString();
+      return request(`/suppliers${qs ? `?${qs}` : ""}`, {
+        schema: z.array(supplierSchema),
+      });
+    },
+
+    getSupplier(supplierId: string): Promise<Supplier> {
+      return request(`/suppliers/${supplierId}`, {
+        schema: supplierSchema,
+      });
+    },
+
+    createSupplier(payload: SupplierCreatePayload): Promise<Supplier> {
+      return request("/suppliers", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        schema: supplierSchema,
+      });
+    },
+
+    updateSupplier(supplierId: string, payload: SupplierUpdatePayload): Promise<Supplier> {
+      return request(`/suppliers/${supplierId}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+        schema: supplierSchema,
+      });
+    },
+
+    addSupplierAlias(supplierId: string, alias: string): Promise<Supplier> {
+      return request(`/suppliers/${supplierId}/aliases`, {
+        method: "POST",
+        body: JSON.stringify({ alias }),
+        schema: supplierSchema,
+      });
+    },
+
+    archiveSupplier(supplierId: string): Promise<void> {
+      return request<void>(`/suppliers/${supplierId}`, { method: "DELETE" });
+    },
+
+    resolveSupplier(query: string): Promise<SupplierResolutionResult> {
+      return request("/suppliers/resolve", {
+        method: "POST",
+        body: JSON.stringify({ query }),
+        schema: supplierResolutionResultSchema,
+      });
+    },
+
+    listCustomerTransactions(customerId?: string): Promise<CustomerTransaction[]> {
       const params = new URLSearchParams();
       if (customerId) {
         params.set("customer_id", customerId);
       }
       const qs = params.toString();
-      return request(`/transactions${qs ? `?${qs}` : ""}`, {
-        schema: z.array(transactionSchema),
+      return request(`/customer-transactions${qs ? `?${qs}` : ""}`, {
+        schema: z.array(customerTransactionSchema),
       });
     },
 
-    createTransaction(payload: TransactionCreatePayload): Promise<Transaction> {
-      return request("/transactions", {
+    createCustomerTransaction(
+      payload: CustomerTransactionCreatePayload,
+    ): Promise<CustomerTransaction> {
+      return request("/customer-transactions", {
         method: "POST",
         body: JSON.stringify(payload),
-        schema: transactionSchema,
+        schema: customerTransactionSchema,
+      });
+    },
+
+    listSupplierTransactions(supplierId?: string): Promise<SupplierTransaction[]> {
+      const params = new URLSearchParams();
+      if (supplierId) {
+        params.set("supplier_id", supplierId);
+      }
+      const qs = params.toString();
+      return request(`/supplier-transactions${qs ? `?${qs}` : ""}`, {
+        schema: z.array(supplierTransactionSchema),
+      });
+    },
+
+    createSupplierTransaction(
+      payload: SupplierTransactionCreatePayload,
+    ): Promise<SupplierTransaction> {
+      return request("/supplier-transactions", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        schema: supplierTransactionSchema,
       });
     },
 
     extractCustomerVoice(customerId: string, audio: File): Promise<VoiceCustomerExtraction> {
       const formData = new FormData();
       formData.append("audio", audio);
-      return request(`/voice/${customerId}`, {
+      return request(`/voice/customers/${customerId}`, {
         method: "POST",
         body: formData,
         schema: voiceCustomerExtractionSchema,
       });
     },
 
-    extractHomeVoice(audio: File): Promise<VoiceHomeResponse> {
+    extractSupplierVoice(supplierId: string, audio: File): Promise<VoiceSupplierExtraction> {
+      const formData = new FormData();
+      formData.append("audio", audio);
+      return request(`/voice/suppliers/${supplierId}`, {
+        method: "POST",
+        body: formData,
+        schema: voiceSupplierExtractionSchema,
+      });
+    },
+
+    extractVoice(audio: File): Promise<VoiceResponse> {
       const formData = new FormData();
       formData.append("audio", audio);
       return request("/voice", {
         method: "POST",
         body: formData,
-        schema: voiceHomeResponseSchema,
+        schema: voiceResponseSchema,
       });
     },
 
@@ -280,7 +377,7 @@ export function uploadFileToPresignedUrl(
     xhr.setRequestHeader("Content-Type", contentType || file.type || "application/octet-stream");
 
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0 && onProgress) {
+      if (event.lengthComputable && onProgress) {
         onProgress(Math.round((event.loaded / event.total) * 100));
       }
     };
@@ -288,22 +385,14 @@ export function uploadFileToPresignedUrl(
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve();
-      } else {
-        reject(mapUploadStatusError(xhr.status));
+        return;
       }
+      reject(mapUploadStatusError(xhr.status));
     };
 
-    xhr.onerror = () => {
-      reject(buildSafeApiError(AppErrorCode.NETWORK_ERROR, 0));
-    };
-
-    xhr.ontimeout = () => {
-      reject(buildSafeApiError(AppErrorCode.UPLOAD_TIMEOUT, 0));
-    };
-
-    xhr.onabort = () => {
-      reject(buildSafeApiError(AppErrorCode.UPLOAD_ABORTED, 0));
-    };
+    xhr.onerror = () => reject(buildSafeApiError(AppErrorCode.NETWORK_ERROR, 0));
+    xhr.ontimeout = () => reject(buildSafeApiError(AppErrorCode.UPLOAD_TIMEOUT, 0));
+    xhr.onabort = () => reject(buildSafeApiError(AppErrorCode.UPLOAD_ABORTED, 0));
 
     xhr.send(file);
   });

@@ -7,29 +7,46 @@ import { useApi } from "@/hooks/use-api";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { ApiError } from "@/lib/api";
 import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
-import type { EntityResolutionResult } from "@/lib/validations/customer";
-import type { TransactionType } from "@/lib/validations/transaction";
+import type {
+  CustomerResolutionResult,
+  SupplierResolutionResult,
+} from "@/lib/validations/customer";
+import type {
+  CustomerTransactionType,
+  LedgerTransactionType,
+  SupplierTransactionType,
+} from "@/lib/validations/transaction";
 import type { VoiceAction } from "@/lib/validations/voice";
 
 export interface VoiceExtractionPayload {
   action: VoiceAction;
-  type: TransactionType | null;
+  type: LedgerTransactionType | null;
   amount: string | null;
   audioBlob: Blob;
   audioUrl: string;
   durationSeconds: number;
 }
 
-export interface HomeVoiceExtractionPayload extends VoiceExtractionPayload {
-  customerQuery: string | null;
-  resolution: EntityResolutionResult;
+export interface VoiceResultPayload {
+  action: VoiceAction;
+  partyQuery: string | null;
+  customerType: CustomerTransactionType | null;
+  customerAmount: string | null;
+  supplierType: SupplierTransactionType | null;
+  supplierAmount: string | null;
+  customerResolution: CustomerResolutionResult | null;
+  supplierResolution: SupplierResolutionResult | null;
+  audioBlob: Blob;
+  audioUrl: string;
+  durationSeconds: number;
 }
 
 interface FloatingVoiceButtonProps {
+  partyKind?: "customer" | "supplier";
   customerId?: string;
   disabled?: boolean;
   onExtracted?: (payload: VoiceExtractionPayload) => void;
-  onHomeExtracted?: (payload: HomeVoiceExtractionPayload) => void;
+  onVoiceExtracted?: (payload: VoiceResultPayload) => void;
 }
 
 const LIVE_BARS = [0.45, 0.85, 0.65, 1.0, 0.7] as const;
@@ -41,10 +58,11 @@ function formatTimer(seconds: number): string {
 }
 
 export function FloatingVoiceButton({
+  partyKind = "customer",
   customerId,
   disabled = false,
   onExtracted,
-  onHomeExtracted,
+  onVoiceExtracted,
 }: FloatingVoiceButtonProps) {
   const api = useApi();
   const {
@@ -66,15 +84,19 @@ export function FloatingVoiceButton({
       const mimeType = input.blob.type || "audio/webm";
       const ext = mimeType.includes("mp4") ? "m4a" : "webm";
       const file = new File([input.blob], `voice-cmd.${ext}`, { type: mimeType });
+      if (customerId && partyKind === "supplier") {
+        const result = await api.extractSupplierVoice(customerId, file);
+        return { kind: "party" as const, result, ...input };
+      }
       if (customerId) {
         const result = await api.extractCustomerVoice(customerId, file);
-        return { kind: "customer" as const, result, ...input };
+        return { kind: "party" as const, result, ...input };
       }
-      const homeResult = await api.extractHomeVoice(file);
-      return { kind: "home" as const, result: homeResult, ...input };
+      const voiceResult = await api.extractVoice(file);
+      return { kind: "voice" as const, result: voiceResult, ...input };
     },
     onSuccess: (payload) => {
-      if (payload.kind === "customer") {
+      if (payload.kind === "party") {
         onExtracted?.({
           action: payload.result.action,
           type: payload.result.transaction?.type ?? null,
@@ -85,12 +107,15 @@ export function FloatingVoiceButton({
         });
         return;
       }
-      onHomeExtracted?.({
+      onVoiceExtracted?.({
         action: payload.result.action,
-        type: payload.result.transaction?.type ?? null,
-        amount: payload.result.transaction?.amount ?? null,
-        customerQuery: payload.result.customer_query,
-        resolution: payload.result.resolution,
+        partyQuery: payload.result.party_query,
+        customerType: payload.result.customer_transaction?.type ?? null,
+        customerAmount: payload.result.customer_transaction?.amount ?? null,
+        supplierType: payload.result.supplier_transaction?.type ?? null,
+        supplierAmount: payload.result.supplier_transaction?.amount ?? null,
+        customerResolution: payload.result.customer_resolution,
+        supplierResolution: payload.result.supplier_resolution,
         audioBlob: payload.blob,
         audioUrl: payload.url,
         durationSeconds: payload.duration,

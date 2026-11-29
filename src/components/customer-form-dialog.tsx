@@ -6,19 +6,22 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/hooks/use-api";
 import { useCreateCustomer, useUpdateCustomer } from "@/hooks/use-customers";
+import { useCreateSupplier, useUpdateSupplier } from "@/hooks/use-suppliers";
 import { ApiError, uploadFileToPresignedUrl } from "@/lib/api";
 import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
 import {
   customerFormSchema,
-  type Customer,
   type CustomerFormValues,
+  type Party,
 } from "@/lib/validations/customer";
 
 interface CustomerFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  customer?: Customer;
-  onSaved?: (customer: Customer) => void;
+  partyKind?: "customer" | "supplier";
+  customer?: Party;
+  initialName?: string;
+  onSaved?: (party: Party) => void;
 }
 
 function parseAliasesInput(raw: string): string[] {
@@ -31,7 +34,9 @@ function parseAliasesInput(raw: string): string[] {
 export function CustomerFormDialog({
   open,
   onOpenChange,
+  partyKind = "customer",
   customer,
+  initialName = "",
   onSaved,
 }: CustomerFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -48,6 +53,8 @@ export function CustomerFormDialog({
   const api = useApi();
   const createCustomer = useCreateCustomer();
   const updateCustomer = useUpdateCustomer(customer?.id ?? "");
+  const createSupplier = useCreateSupplier();
+  const updateSupplier = useUpdateSupplier(customer?.id ?? "");
 
   const [photoFileId, setPhotoFileId] = useState<string | null>(customer?.photo_file_id ?? null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
@@ -57,8 +64,14 @@ export function CustomerFormDialog({
   } | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
+  const isSupplier = partyKind === "supplier";
+  const entityLabel = isSupplier ? "supplier" : "customer";
   const isEditing = Boolean(customer);
-  const isSubmitting = createCustomer.isPending || updateCustomer.isPending;
+  const isSubmitting =
+    createCustomer.isPending ||
+    updateCustomer.isPending ||
+    createSupplier.isPending ||
+    updateSupplier.isPending;
 
   const {
     register,
@@ -69,7 +82,7 @@ export function CustomerFormDialog({
     resolver: zodResolver(customerFormSchema),
     mode: "onTouched",
     defaultValues: {
-      name: customer?.name ?? "",
+      name: customer?.name ?? initialName,
       phone: customer?.phone ?? "",
       aliasesText: customer?.aliases.join(", ") ?? "",
       notes: customer?.notes ?? "",
@@ -83,7 +96,7 @@ export function CustomerFormDialog({
     }
     if (open && !dialog.open) {
       reset({
-        name: customer?.name ?? "",
+        name: customer?.name ?? initialName,
         phone: customer?.phone ?? "",
         aliasesText: customer?.aliases.join(", ") ?? "",
         notes: customer?.notes ?? "",
@@ -95,7 +108,7 @@ export function CustomerFormDialog({
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [customer, open, reset]);
+  }, [customer, initialName, open, reset]);
 
   useEffect(() => {
     return () => {
@@ -152,9 +165,10 @@ export function CustomerFormDialog({
     };
 
     if (isEditing && customer) {
-      updateCustomer.mutate(payload, {
+      const mutation = isSupplier ? updateSupplier : updateCustomer;
+      mutation.mutate(payload, {
         onSuccess: (updated) => {
-          toast.success("Customer updated");
+          toast.success(isSupplier ? "Supplier updated" : "Customer updated");
           onSaved?.(updated);
           onOpenChange(false);
         },
@@ -162,9 +176,10 @@ export function CustomerFormDialog({
       return;
     }
 
-    createCustomer.mutate(payload, {
+    const mutation = isSupplier ? createSupplier : createCustomer;
+    mutation.mutate(payload, {
       onSuccess: (created) => {
-        toast.success("Customer added");
+        toast.success(isSupplier ? "Supplier added" : "Customer added");
         onSaved?.(created);
         onOpenChange(false);
       },
@@ -180,7 +195,7 @@ export function CustomerFormDialog({
     >
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <h1 id={titleId} className="font-sans text-lg font-bold tracking-tight">
-          {isEditing ? "Edit customer" : "New customer"}
+          {isEditing ? `Edit ${entityLabel}` : `New ${entityLabel}`}
         </h1>
         <Button
           type="button"
@@ -196,7 +211,7 @@ export function CustomerFormDialog({
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 p-5">
         <div className="space-y-1.5">
           <label htmlFor={nameId} className="block text-sm font-medium text-foreground">
-            Customer name <span aria-hidden="true">*</span>
+            {isSupplier ? "Supplier name" : "Customer name"} <span aria-hidden="true">*</span>
           </label>
           <input
             id={nameId}
@@ -207,7 +222,7 @@ export function CustomerFormDialog({
             aria-invalid={errors.name ? "true" : "false"}
             aria-describedby={errors.name ? nameErrorId : undefined}
             {...register("name")}
-            placeholder="Ramesh Kumar"
+            placeholder={isSupplier ? "Sri Rice Mill" : "Ramesh Kumar"}
             className="min-h-12 w-full rounded-xl border border-input bg-background px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive"
           />
           {errors.name && (
@@ -253,7 +268,9 @@ export function CustomerFormDialog({
             enterKeyHint="next"
             aria-describedby={aliasesHelpId}
             {...register("aliasesText")}
-            placeholder="Temple Ramesh, Ramesh anna"
+            placeholder={
+              isSupplier ? "Rice supplier, Main road mill" : "Temple Ramesh, Ramesh anna"
+            }
             className="min-h-12 w-full rounded-xl border border-input bg-background px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
           />
         </div>
@@ -273,7 +290,7 @@ export function CustomerFormDialog({
 
         <div className="space-y-2">
           <label htmlFor={photoInputId} className="block text-sm font-medium text-foreground">
-            Customer photo
+            {isSupplier ? "Supplier photo" : "Customer photo"}
           </label>
           <div className="flex items-center gap-3">
             {photoPreviewUrl && (
@@ -335,6 +352,8 @@ export function CustomerFormDialog({
               </>
             ) : isEditing ? (
               "Save changes"
+            ) : isSupplier ? (
+              "Add supplier"
             ) : (
               "Add customer"
             )}

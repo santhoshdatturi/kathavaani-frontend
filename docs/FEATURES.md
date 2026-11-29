@@ -30,9 +30,9 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
 
 ## Later Features (Implement After Core Vertical Slice)
 
-- [ ] **5. Supplier Credit & Separate Balances View**
-  - Dedicated Supplier tab/view keeping supplier balances clearly separated from customer dues.
-  - Voice & manual entry for supplier credit ("I owe the rice supplier 2,000 rupees").
+- [x] **5. Supplier Credit & Separate Balances View**
+  - Dedicated Suppliers page (`/suppliers`) and profile (`/suppliers/:supplierId`) keeping supplier payables clearly separated from customer dues.
+  - Voice & manual entry for supplier credit ("I owe the rice supplier 2,000 rupees") from both the Suppliers section and Home voice mic.
 
 - [ ] **6. Recording Playback & Immutable Correction History**
   - Audio player on transaction detail to play back the original saved voice recording.

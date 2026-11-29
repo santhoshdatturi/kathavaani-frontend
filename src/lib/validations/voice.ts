@@ -1,25 +1,49 @@
 import { z } from "zod";
-import { entityResolutionResultSchema } from "@/lib/validations/customer";
-import { transactionTypeSchema } from "@/lib/validations/transaction";
+import {
+  customerResolutionResultSchema,
+  supplierResolutionResultSchema,
+} from "@/lib/validations/customer";
+import {
+  customerTransactionTypeSchema,
+  supplierTransactionTypeSchema,
+} from "@/lib/validations/transaction";
 
-export const voiceActionSchema = z.enum(["transaction", "unknown"]);
+export const voiceActionSchema = z.enum([
+  "customer_transaction",
+  "supplier_transaction",
+  "unknown",
+]);
 
-export const voiceTransactionDataSchema = z.object({
-  type: transactionTypeSchema.nullable(),
+export const voiceCustomerTransactionDataSchema = z.object({
+  type: customerTransactionTypeSchema.nullable(),
+  amount: z.string().nullable(),
+});
+
+export const voiceSupplierTransactionDataSchema = z.object({
+  type: supplierTransactionTypeSchema.nullable(),
   amount: z.string().nullable(),
 });
 
 export const voiceCustomerExtractionSchema = z.object({
   action: voiceActionSchema,
-  transaction: voiceTransactionDataSchema.nullable(),
+  transaction: voiceCustomerTransactionDataSchema.nullable(),
 });
 
-export const voiceHomeResponseSchema = voiceCustomerExtractionSchema.extend({
-  customer_query: z.string().nullable(),
-  resolution: entityResolutionResultSchema,
+export const voiceSupplierExtractionSchema = z.object({
+  action: voiceActionSchema,
+  transaction: voiceSupplierTransactionDataSchema.nullable(),
+});
+
+export const voiceResponseSchema = z.object({
+  action: voiceActionSchema,
+  party_query: z.string().nullable(),
+  customer_transaction: voiceCustomerTransactionDataSchema.nullable(),
+  supplier_transaction: voiceSupplierTransactionDataSchema.nullable(),
+  customer_resolution: customerResolutionResultSchema.nullable(),
+  supplier_resolution: supplierResolutionResultSchema.nullable(),
 });
 
 export type VoiceAction = z.infer<typeof voiceActionSchema>;
-export type VoiceTransactionData = z.infer<typeof voiceTransactionDataSchema>;
 export type VoiceCustomerExtraction = z.infer<typeof voiceCustomerExtractionSchema>;
-export type VoiceHomeResponse = z.infer<typeof voiceHomeResponseSchema>;
+export type VoiceSupplierExtraction = z.infer<typeof voiceSupplierExtractionSchema>;
+export type VoiceResponse = z.infer<typeof voiceResponseSchema>;

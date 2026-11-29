@@ -12,27 +12,33 @@ import {
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/components/customer-avatar";
+import { Button } from "@/components/ui/button";
 import { VoiceNotePlayer } from "@/components/voice-note-player";
 import { useApi } from "@/hooks/use-api";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
-import { useCreateTransaction } from "@/hooks/use-transactions";
+import {
+  useCreateCustomerTransaction,
+  useCreateSupplierTransaction,
+} from "@/hooks/use-transactions";
 import { ApiError, uploadFileToPresignedUrl } from "@/lib/api";
 import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
 import {
   transactionFormSchema,
+  type CustomerTransactionType,
+  type LedgerTransactionType,
+  type SupplierTransactionType,
   type TransactionFormValues,
-  type TransactionType,
 } from "@/lib/validations/transaction";
 
 interface TransactionFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  partyKind?: "customer" | "supplier";
   customerId: string;
   customerName: string;
   customerPhotoFileId?: string | null;
-  defaultType?: TransactionType;
+  defaultType?: LedgerTransactionType;
   initialAmount?: string;
   initialAudioBlob?: Blob | null;
   initialAudioUrl?: string | null;
@@ -47,9 +53,24 @@ function formatTimer(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
+function getDialogTitle(partyKind: "customer" | "supplier", type: LedgerTransactionType): string {
+  if (partyKind === "supplier") {
+    return type === "credit_received" ? "Add credit owed" : "Record payment";
+  }
+  return type === "credit_given" ? "Add credit" : "Record payment";
+}
+
+function isDebitLikeRed(partyKind: "customer" | "supplier", type: LedgerTransactionType): boolean {
+  if (partyKind === "supplier") {
+    return type === "credit_received";
+  }
+  return type === "credit_given";
+}
+
 export function TransactionFormDialog({
   open,
   onOpenChange,
+  partyKind = "customer",
   customerId,
   customerName,
   customerPhotoFileId = null,
@@ -66,7 +87,8 @@ export function TransactionFormDialog({
   const noteId = useId();
 
   const api = useApi();
-  const createTransaction = useCreateTransaction(customerId);
+  const createCustomerTx = useCreateCustomerTransaction(customerId);
+  const createSupplierTx = useCreateSupplierTransaction(customerId);
   const {
     isRecording,
     durationSeconds,
@@ -103,15 +125,14 @@ export function TransactionFormDialog({
     resolver: zodResolver(transactionFormSchema),
     mode: "onTouched",
     defaultValues: {
-      type: defaultType,
-      amount: "",
+      amount: initialAmount,
       note: "",
     },
   });
 
-  const isBusy = createTransaction.isPending || isUploadingAudio;
-  const isCredit = defaultType === "credit_given";
-  const dialogTitle = isCredit ? "Add credit" : "Record payment";
+  const isBusy = createCustomerTx.isPending || createSupplierTx.isPending || isUploadingAudio;
+  const isRedDirection = isDebitLikeRed(partyKind, defaultType);
+  const dialogTitle = getDialogTitle(partyKind, defaultType);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -120,7 +141,6 @@ export function TransactionFormDialog({
     }
     if (open && !dialog.open) {
       reset({
-        type: defaultType,
         amount: initialAmount,
         note: "",
       });
@@ -134,7 +154,7 @@ export function TransactionFormDialog({
       }
       dialog.close();
     }
-  }, [clearRecording, defaultType, initialAmount, isRecording, open, reset, stopRecording]);
+  }, [clearRecording, initialAmount, isRecording, open, reset, stopRecording]);
 
   function handleDialogClose() {
     const dialog = dialogRef.current;
@@ -182,10 +202,34 @@ export function TransactionFormDialog({
       setIsUploadingAudio(false);
     }
 
-    createTransaction.mutate(
+    if (partyKind === "supplier") {
+      const supplierType: SupplierTransactionType =
+        defaultType === "payment_made" ? "payment_made" : "credit_received";
+      createSupplierTx.mutate(
+        {
+          supplier_id: customerId,
+          type: supplierType,
+          amount: values.amount,
+          note: values.note || null,
+          audio_file_id: audioFileId,
+          idempotency_key: idempotencyKey,
+        },
+        {
+          onSuccess: () => {
+            toast.success(supplierType === "credit_received" ? "Credit saved" : "Payment saved");
+            onOpenChange(false);
+          },
+        },
+      );
+      return;
+    }
+
+    const customerType: CustomerTransactionType =
+      defaultType === "payment_received" ? "payment_received" : "credit_given";
+    createCustomerTx.mutate(
       {
         customer_id: customerId,
-        type: defaultType,
+        type: customerType,
         amount: values.amount,
         note: values.note || null,
         audio_file_id: audioFileId,
@@ -193,7 +237,7 @@ export function TransactionFormDialog({
       },
       {
         onSuccess: () => {
-          toast.success(isCredit ? "Credit saved" : "Payment saved");
+          toast.success(customerType === "credit_given" ? "Credit saved" : "Payment saved");
           onOpenChange(false);
         },
       },
@@ -213,13 +257,13 @@ export function TransactionFormDialog({
             <CustomerAvatar name={customerName} photoFileId={customerPhotoFileId} />
             <span
               className={`absolute -right-0.5 -bottom-0.5 flex size-4.5 items-center justify-center rounded-full border border-card ${
-                isCredit
+                isRedDirection
                   ? "bg-destructive text-primary-foreground"
                   : "bg-primary text-primary-foreground"
               }`}
               aria-hidden="true"
             >
-              {isCredit ? (
+              {isRedDirection ? (
                 <ArrowUpRightIcon className="size-2.5" />
               ) : (
                 <ArrowDownLeftIcon className="size-2.5" />
@@ -304,7 +348,7 @@ export function TransactionFormDialog({
                   onClick={stopRecording}
                   className="h-8 shrink-0 gap-1.5 rounded-lg px-3"
                 >
-                  <SquareIcon className="size-3 fill-current" aria-hidden="true" />
+                  <SquareIcon className="size-3.5 fill-current" aria-hidden="true" />
                   <span>Stop</span>
                 </Button>
               </>

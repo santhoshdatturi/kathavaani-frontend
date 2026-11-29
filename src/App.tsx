@@ -15,6 +15,8 @@ import { usePreferences } from "@/hooks/use-preferences";
 import { AuthPage } from "@/pages/auth-page";
 import { CustomerDetailPage } from "@/pages/customer-detail-page";
 import { SettingsPage } from "@/pages/settings-page";
+import { SupplierDetailPage } from "@/pages/supplier-detail-page";
+import { SuppliersPage } from "@/pages/suppliers-page";
 
 function FullscreenLoading({ label }: { label: string }) {
   return (
@@ -146,6 +148,8 @@ function App() {
         <Route element={<WorkspaceLayout />}>
           <Route path="/" element={<HomePage isSignedIn />} />
           <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
+          <Route path="/suppliers" element={<SuppliersPage />} />
+          <Route path="/suppliers/:supplierId" element={<SupplierDetailPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

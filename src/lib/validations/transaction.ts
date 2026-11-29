@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-export const TRANSACTION_TYPES = ["credit_given", "payment_received"] as const;
+export const CUSTOMER_TRANSACTION_TYPES = ["credit_given", "payment_received"] as const;
+export const SUPPLIER_TRANSACTION_TYPES = ["credit_received", "payment_made"] as const;
 
-export const transactionTypeSchema = z.enum(TRANSACTION_TYPES);
+export const customerTransactionTypeSchema = z.enum(CUSTOMER_TRANSACTION_TYPES);
+export const supplierTransactionTypeSchema = z.enum(SUPPLIER_TRANSACTION_TYPES);
 
-export const transactionSchema = z.object({
+const ledgerTransactionBaseSchema = z.object({
   id: z.string(),
-  customer_id: z.string(),
-  type: transactionTypeSchema,
   amount: z.string(),
   note: z.string().nullable(),
   audio_file_id: z.string().nullable(),
@@ -16,8 +16,17 @@ export const transactionSchema = z.object({
   created_at: z.string(),
 });
 
+export const customerTransactionSchema = ledgerTransactionBaseSchema.extend({
+  customer_id: z.string(),
+  type: customerTransactionTypeSchema,
+});
+
+export const supplierTransactionSchema = ledgerTransactionBaseSchema.extend({
+  supplier_id: z.string(),
+  type: supplierTransactionTypeSchema,
+});
+
 export const transactionFormSchema = z.object({
-  type: transactionTypeSchema,
   amount: z
     .string()
     .trim()
@@ -29,13 +38,25 @@ export const transactionFormSchema = z.object({
   note: z.string().trim().max(500, "Note is too long"),
 });
 
-export type TransactionType = z.infer<typeof transactionTypeSchema>;
-export type Transaction = z.infer<typeof transactionSchema>;
+export type CustomerTransactionType = z.infer<typeof customerTransactionTypeSchema>;
+export type SupplierTransactionType = z.infer<typeof supplierTransactionTypeSchema>;
+export type LedgerTransactionType = CustomerTransactionType | SupplierTransactionType;
+export type CustomerTransaction = z.infer<typeof customerTransactionSchema>;
+export type SupplierTransaction = z.infer<typeof supplierTransactionSchema>;
 export type TransactionFormValues = z.infer<typeof transactionFormSchema>;
 
-export interface TransactionCreatePayload {
+export interface CustomerTransactionCreatePayload {
   customer_id: string;
-  type: TransactionType;
+  type: CustomerTransactionType;
+  amount: string;
+  note?: string | null;
+  audio_file_id?: string | null;
+  idempotency_key: string;
+}
+
+export interface SupplierTransactionCreatePayload {
+  supplier_id: string;
+  type: SupplierTransactionType;
   amount: string;
   note?: string | null;
   audio_file_id?: string | null;

@@ -2,42 +2,83 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useApi } from "@/hooks/use-api";
 import { CUSTOMERS_QUERY_KEY } from "@/hooks/use-customers";
+import { SUPPLIERS_QUERY_KEY } from "@/hooks/use-suppliers";
 import { ApiError } from "@/lib/api";
 import { AppErrorCode, ERROR_MESSAGES } from "@/lib/errors";
-import type { Transaction, TransactionCreatePayload } from "@/lib/validations/transaction";
+import type {
+  CustomerTransaction,
+  CustomerTransactionCreatePayload,
+  SupplierTransaction,
+  SupplierTransactionCreatePayload,
+} from "@/lib/validations/transaction";
 
-export const TRANSACTIONS_QUERY_KEY = ["transactions"] as const;
+export const CUSTOMER_TRANSACTIONS_QUERY_KEY = ["customer-transactions"] as const;
+export const SUPPLIER_TRANSACTIONS_QUERY_KEY = ["supplier-transactions"] as const;
 
-export function useTransactions(customerId: string | undefined) {
+function showSafeMutationError(error: unknown) {
+  const message =
+    error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.REQUEST_FAILED];
+  toast.error(message);
+}
+
+export function useCustomerTransactions(customerId: string | undefined) {
   const api = useApi();
 
   return useQuery({
-    queryKey: [...TRANSACTIONS_QUERY_KEY, customerId ?? "all"],
-    queryFn: () => api.listTransactions(customerId),
+    queryKey: [...CUSTOMER_TRANSACTIONS_QUERY_KEY, customerId ?? "all"],
+    queryFn: () => api.listCustomerTransactions(customerId),
     enabled: Boolean(customerId),
   });
 }
 
-export function useCreateTransaction(customerId: string) {
+export function useCreateCustomerTransaction(customerId: string) {
   const api = useApi();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: TransactionCreatePayload) => api.createTransaction(payload),
-    onSuccess: (created: Transaction) => {
-      void queryClient.invalidateQueries({ queryKey: TRANSACTIONS_QUERY_KEY });
+    mutationFn: (payload: CustomerTransactionCreatePayload) =>
+      api.createCustomerTransaction(payload),
+    onSuccess: (created: CustomerTransaction) => {
+      void queryClient.invalidateQueries({ queryKey: CUSTOMER_TRANSACTIONS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
       void queryClient.invalidateQueries({
         queryKey: [...CUSTOMERS_QUERY_KEY, "detail", created.customer_id],
       });
       void queryClient.invalidateQueries({
-        queryKey: [...TRANSACTIONS_QUERY_KEY, customerId],
+        queryKey: [...CUSTOMER_TRANSACTIONS_QUERY_KEY, customerId],
       });
     },
-    onError: (error: unknown) => {
-      const message =
-        error instanceof ApiError ? error.message : ERROR_MESSAGES[AppErrorCode.REQUEST_FAILED];
-      toast.error(message);
+    onError: showSafeMutationError,
+  });
+}
+
+export function useSupplierTransactions(supplierId: string | undefined) {
+  const api = useApi();
+
+  return useQuery({
+    queryKey: [...SUPPLIER_TRANSACTIONS_QUERY_KEY, supplierId ?? "all"],
+    queryFn: () => api.listSupplierTransactions(supplierId),
+    enabled: Boolean(supplierId),
+  });
+}
+
+export function useCreateSupplierTransaction(supplierId: string) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: SupplierTransactionCreatePayload) =>
+      api.createSupplierTransaction(payload),
+    onSuccess: (created: SupplierTransaction) => {
+      void queryClient.invalidateQueries({ queryKey: SUPPLIER_TRANSACTIONS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: SUPPLIERS_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: [...SUPPLIERS_QUERY_KEY, "detail", created.supplier_id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...SUPPLIER_TRANSACTIONS_QUERY_KEY, supplierId],
+      });
     },
+    onError: showSafeMutationError,
   });
 }

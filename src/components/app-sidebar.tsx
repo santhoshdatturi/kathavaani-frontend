@@ -1,5 +1,5 @@
 import { UserButton } from "@clerk/react";
-import { HomeIcon, Settings2Icon } from "lucide-react";
+import { HomeIcon, Settings2Icon, TruckIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { BrandWordmark } from "@/components/brand-wordmark";
@@ -23,6 +23,11 @@ const NAV_ITEMS = [
     title: "Home",
     to: "/",
     icon: HomeIcon,
+  },
+  {
+    title: "Suppliers",
+    to: "/suppliers",
+    icon: TruckIcon,
   },
   {
     title: "Preferences",
@@ -60,7 +65,9 @@ export function AppSidebar() {
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive =
-                  pathname === item.to || (item.to === "/" && pathname.startsWith("/customers/"));
+                  pathname === item.to ||
+                  (item.to === "/" && pathname.startsWith("/customers/")) ||
+                  (item.to === "/suppliers" && pathname.startsWith("/suppliers/"));
                 return (
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton

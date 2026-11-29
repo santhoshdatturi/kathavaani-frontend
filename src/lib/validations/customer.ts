@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const customerSchema = z.object({
+export const partySchema = z.object({
   id: z.string(),
   name: z.string(),
   phone: z.string().nullable(),
@@ -13,8 +13,11 @@ export const customerSchema = z.object({
   updated_at: z.string(),
 });
 
+export const customerSchema = partySchema;
+export const supplierSchema = partySchema;
+
 export const customerFormSchema = z.object({
-  name: z.string().trim().min(1, "Enter customer name").max(120, "Name is too long"),
+  name: z.string().trim().min(1, "Enter name").max(120, "Name is too long"),
   phone: z.string().trim().max(20, "Phone number is too long"),
   aliasesText: z.string().trim().max(300, "Aliases text is too long"),
   notes: z.string().trim().max(500, "Notes are too long"),
@@ -26,19 +29,29 @@ export const aliasFormSchema = z.object({
 
 export const entityResolutionStatusSchema = z.enum(["matched", "ambiguous", "not_found"]);
 
-export const entityResolutionResultSchema = z.object({
+export const customerResolutionResultSchema = z.object({
   status: entityResolutionStatusSchema,
   customer: customerSchema.nullable(),
   candidates: z.array(customerSchema),
   matched_by: z.string().nullable(),
 });
 
+export const supplierResolutionResultSchema = z.object({
+  status: entityResolutionStatusSchema,
+  supplier: supplierSchema.nullable(),
+  candidates: z.array(supplierSchema),
+  matched_by: z.string().nullable(),
+});
+
+export type Party = z.infer<typeof partySchema>;
 export type Customer = z.infer<typeof customerSchema>;
+export type Supplier = z.infer<typeof supplierSchema>;
 export type CustomerFormValues = z.infer<typeof customerFormSchema>;
 export type AliasFormValues = z.infer<typeof aliasFormSchema>;
-export type EntityResolutionResult = z.infer<typeof entityResolutionResultSchema>;
+export type CustomerResolutionResult = z.infer<typeof customerResolutionResultSchema>;
+export type SupplierResolutionResult = z.infer<typeof supplierResolutionResultSchema>;
 
-export interface CustomerCreatePayload {
+export interface PartyCreatePayload {
   name: string;
   phone?: string | null;
   notes?: string | null;
@@ -46,4 +59,8 @@ export interface CustomerCreatePayload {
   photo_file_id?: string | null;
 }
 
-export type CustomerUpdatePayload = Partial<CustomerCreatePayload>;
+export type PartyUpdatePayload = Partial<PartyCreatePayload>;
+export type CustomerCreatePayload = PartyCreatePayload;
+export type CustomerUpdatePayload = PartyUpdatePayload;
+export type SupplierCreatePayload = PartyCreatePayload;
+export type SupplierUpdatePayload = PartyUpdatePayload;

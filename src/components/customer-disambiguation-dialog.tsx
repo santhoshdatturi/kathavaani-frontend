@@ -3,25 +3,28 @@ import { ArrowDownLeftIcon, ArrowUpRightIcon, XIcon } from "lucide-react";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/format";
-import type { Customer } from "@/lib/validations/customer";
+import type { Party } from "@/lib/validations/customer";
 
 interface CustomerDisambiguationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  candidates: Customer[];
+  partyKind?: "customer" | "supplier";
+  candidates: Party[];
   query: string | null;
-  onSelect: (customer: Customer) => void;
+  onSelect: (party: Party) => void;
 }
 
 export function CustomerDisambiguationDialog({
   open,
   onOpenChange,
+  partyKind = "customer",
   candidates,
   query,
   onSelect,
 }: CustomerDisambiguationDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const isSupplier = partyKind === "supplier";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -53,10 +56,14 @@ export function CustomerDisambiguationDialog({
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="min-w-0">
           <h1 id={titleId} className="font-sans text-lg font-bold tracking-tight">
-            Select customer
+            {isSupplier ? "Select supplier" : "Select customer"}
           </h1>
           <p className="truncate text-xs text-muted-foreground">
-            {query ? `Multiple matches for ${query}` : "Multiple matching customers"}
+            {query
+              ? `Multiple matches for ${query}`
+              : isSupplier
+                ? "Multiple matching suppliers"
+                : "Multiple matching customers"}
           </p>
         </div>
         <Button
@@ -74,8 +81,10 @@ export function CustomerDisambiguationDialog({
         {candidates.map((candidate) => {
           const parsed = Number.parseFloat(candidate.outstanding_balance);
           const balanceNum = Number.isFinite(parsed) ? parsed : 0;
-          const isIncoming = balanceNum > 0;
-          const isOutgoing = balanceNum < 0;
+          const isPositive = balanceNum > 0;
+          const isNegative = balanceNum < 0;
+          const showGreenIncoming = isSupplier ? isNegative : isPositive;
+          const showRedOutgoing = isSupplier ? isPositive : isNegative;
 
           return (
             <button
@@ -99,17 +108,17 @@ export function CustomerDisambiguationDialog({
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                {isIncoming && (
+                {showGreenIncoming && (
                   <ArrowDownLeftIcon className="size-4 text-primary" aria-hidden="true" />
                 )}
-                {isOutgoing && (
+                {showRedOutgoing && (
                   <ArrowUpRightIcon className="size-4 text-destructive" aria-hidden="true" />
                 )}
                 <span
                   className={`font-mono text-sm font-bold tabular-nums ${
-                    isIncoming
+                    showGreenIncoming
                       ? "text-primary"
-                      : isOutgoing
+                      : showRedOutgoing
                         ? "text-destructive"
                         : "text-muted-foreground"
                   }`}
