@@ -44,12 +44,14 @@ Implementation order: **Voice-First Vertical Slice**, built **one feature at a t
   - Automatically navigates directly to `/customers/:customerId` or `/suppliers/:supplierId` when a single match comes back.
   - When multiple matches are found across customers and/or suppliers, opens `CustomerDisambiguationDialog` (`mode="search"`) with `Customer` / `Supplier` badges so the shopkeeper can tap the intended account to open.
 
-- [ ] **8. Recording Playback & Immutable Correction History**
+- [x] **8. UPI Payment Requests, QR Cards & Reminders**
+  - Shop name and UPI ID configuration during onboarding and in Preferences (`/settings`) for branding payment requests.
+  - Trigger payment reminders from customer profiles (`party-detail-page.tsx`) or by voice via `FloatingVoiceButton` / `VoiceWorkspaceActions` (single customer or filtered overdue lists).
+  - `PaymentReminderDialog` with multi-customer switcher chips, editable QR request amount (`open`, `specified`, or full due balance), live `upi://pay` QR code generation (`buildUpiPaymentUri`, `generateUpiQrDataUrl`), shareable/downloadable branded PNG payment card (`renderPaymentCardPngBlob`), copyable localized reminder text, and one-tap WhatsApp launch (`buildWhatsAppLink`).
+
+- [ ] **9. Recording Playback & Immutable Correction History**
   - Audio player on transaction detail to play back the original saved voice recording.
   - Correction flow that creates a linked adjustment/reversal entry while displaying the preserved original transaction history.
-
-- [ ] **9. Demo Interface & Sample Data Toggle**
-  - Usable demo mode toggle with sample customers, suppliers, and transactions kept strictly separate from real records.
 
 - [ ] **10. Live Streaming Transcription UI (Wispr Flow Upgrade)**
   - Real-time word-by-word live transcription display in noisy environments once Wispr Flow streaming STT is added.
