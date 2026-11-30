@@ -419,7 +419,7 @@ export function FloatingVoiceButton({
 
   if (extractMutation.isPending) {
     return (
-      <div className="fixed right-5 bottom-5 z-30 flex h-14 items-center gap-2.5 rounded-full border border-border bg-card px-5 text-card-foreground shadow-lg sm:right-8 sm:bottom-8">
+      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex h-15 max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-border bg-card px-5 text-card-foreground shadow-lg sm:right-8 sm:bottom-8 sm:h-14">
         <Loader2Icon className="size-5 animate-spin text-primary" aria-hidden="true" />
         <span className="text-sm font-semibold">Analyzing</span>
       </div>
@@ -428,19 +428,19 @@ export function FloatingVoiceButton({
 
   if (isRecording) {
     return (
-      <div className="fixed right-5 bottom-5 z-30 flex items-center gap-2.5 sm:right-8 sm:bottom-8">
+      <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex max-w-[calc(100vw-2rem)] items-center gap-2 sm:right-8 sm:bottom-8 sm:gap-2.5">
         <Button
           type="button"
           variant="outline"
           size="icon"
           aria-label="Cancel recording"
           onClick={handleCancel}
-          className="size-14 shrink-0 rounded-full border-border bg-card text-muted-foreground shadow-lg hover:text-foreground"
+          className="size-15 shrink-0 rounded-full border-border bg-card text-muted-foreground shadow-lg hover:text-foreground sm:size-14"
         >
           <XIcon className="size-5" aria-hidden="true" />
         </Button>
 
-        <div className="flex h-14 items-center gap-3 rounded-full border border-border bg-card pr-2 pl-4 text-card-foreground shadow-lg">
+        <div className="flex h-15 min-w-0 items-center gap-2.5 rounded-full border border-border bg-card pr-2 pl-3.5 text-card-foreground shadow-lg sm:h-14 sm:gap-3 sm:pl-4">
           <span className="size-2.5 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
           <span className="font-mono text-xs font-semibold tabular-nums text-destructive">
             {formatTimer(durationSeconds)}
@@ -460,9 +460,8 @@ export function FloatingVoiceButton({
           <Button
             type="button"
             variant="destructive"
-            size="sm"
             onClick={handleStop}
-            className="h-10 gap-1.5 rounded-full px-4 font-semibold"
+            className="h-11 gap-1.5 rounded-full px-4 font-semibold sm:h-10"
           >
             <SquareIcon className="size-3.5 fill-current" aria-hidden="true" />
             <span>Stop</span>
@@ -480,7 +479,7 @@ export function FloatingVoiceButton({
       disabled={disabled}
       onClick={handleStart}
       aria-label="Record voice transaction"
-      className={`fixed right-5 bottom-5 z-30 size-14 rounded-full shadow-lg sm:right-8 sm:bottom-8 ${
+      className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-15 rounded-full shadow-lg sm:right-8 sm:bottom-8 sm:size-14 ${
         isErrorShaking ? "animate-mic-shake" : ""
       }`}
     >

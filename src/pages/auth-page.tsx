@@ -37,7 +37,7 @@ export function AuthPage() {
               {ERROR_MESSAGES[AppErrorCode.AUTHENTICATION_SERVICE_UNAVAILABLE]}
             </p>
             <Link to="/">
-              <Button variant="outline" size="sm">
+              <Button variant="outline" className="h-10 px-4 sm:h-9">
                 Back to home
               </Button>
             </Link>

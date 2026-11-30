@@ -354,9 +354,8 @@ export function TransactionFormDialog({
                 <Button
                   type="button"
                   variant="destructive"
-                  size="sm"
                   onClick={stopRecording}
-                  className="h-8 shrink-0 gap-1.5 rounded-lg px-3"
+                  className="h-10 shrink-0 gap-1.5 rounded-lg px-3.5 sm:h-8 sm:px-3"
                 >
                   <SquareIcon className="size-3.5 fill-current" aria-hidden="true" />
                   <span>Stop</span>
@@ -378,7 +377,7 @@ export function TransactionFormDialog({
                     clearRecording();
                     setIsPrefilledCleared(true);
                   }}
-                  className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
+                  className="size-10 shrink-0 text-muted-foreground hover:text-destructive sm:size-8"
                 >
                   <Trash2Icon className="size-4" aria-hidden="true" />
                 </Button>
@@ -396,10 +395,9 @@ export function TransactionFormDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
                   aria-label="Record audio note"
                   onClick={startRecording}
-                  className="h-9 shrink-0 gap-1.5 rounded-lg px-3"
+                  className="h-10 shrink-0 gap-1.5 rounded-lg px-3.5 sm:h-9 sm:px-3"
                 >
                   <MicIcon className="size-4 text-primary" aria-hidden="true" />
                   <span>Record</span>

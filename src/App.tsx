@@ -89,7 +89,7 @@ export function HomePage() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Link to="/auth">
-            <Button variant="default" size="sm">
+            <Button variant="default" className="h-10 px-4 sm:h-9">
               Sign in
             </Button>
           </Link>

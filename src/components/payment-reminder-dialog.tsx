@@ -260,15 +260,16 @@ export function PaymentReminderDialog({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           onClick={() => onOpenChange(false)}
           aria-label="Close reminder dialog"
+          className="size-10 sm:size-8"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </Button>
       </div>
 
-      <div className="max-h-[75vh] space-y-3.5 overflow-y-auto p-5">
+      <div className="max-h-[75vh] space-y-3.5 overflow-y-auto p-4 sm:p-5">
         {entries.length > 1 && (
           <div className="flex gap-2 overflow-x-auto pb-1">
             {entries.map((entry, idx) => {
@@ -348,7 +349,7 @@ export function PaymentReminderDialog({
             {/* Standalone QR amount input */}
             {hasValidUpi && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-baseline justify-between gap-1">
                   <label htmlFor={amountInputId} className="text-xs font-medium text-foreground">
                     Amount in QR
                   </label>
@@ -395,10 +396,10 @@ export function PaymentReminderDialog({
                           ? `UPI payment QR for ${formatINR(requestedAmount)}`
                           : `Open-amount UPI payment QR for ${activeCustomer.name}`
                       }
-                      className="size-40 object-contain"
+                      className="size-36 object-contain sm:size-40"
                     />
                   ) : (
-                    <div className="flex size-40 items-center justify-center">
+                    <div className="flex size-36 items-center justify-center sm:size-40">
                       <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
                     </div>
                   )}
@@ -416,11 +417,10 @@ export function PaymentReminderDialog({
                 <div className="mt-3 flex items-center gap-2">
                   <Button
                     type="button"
-                    size="xs"
                     variant="outline"
                     disabled={!qrDataUrl || isCopyingQr}
                     onClick={() => void handleCopyQrImage()}
-                    className="gap-1.5"
+                    className="h-9 gap-1.5 rounded-lg px-3 sm:h-7 sm:px-2.5 sm:text-xs"
                   >
                     {copiedQrId === activeCustomer.id ? (
                       <>
@@ -436,11 +436,10 @@ export function PaymentReminderDialog({
                   </Button>
                   <Button
                     type="button"
-                    size="xs"
                     variant="outline"
                     disabled={!qrDataUrl}
                     onClick={() => void handleDownloadQr()}
-                    className="gap-1.5"
+                    className="h-9 gap-1.5 rounded-lg px-3 sm:h-7 sm:px-2.5 sm:text-xs"
                   >
                     <DownloadIcon className="size-3.5" aria-hidden="true" />
                     <span>Save PNG</span>
@@ -455,11 +454,10 @@ export function PaymentReminderDialog({
                 </div>
                 <Button
                   type="button"
-                  size="xs"
                   variant="outline"
                   render={<Link to="/settings" />}
                   onClick={() => onOpenChange(false)}
-                  className="shrink-0"
+                  className="h-9 shrink-0 rounded-lg px-3 sm:h-7 sm:px-2.5 sm:text-xs"
                 >
                   Setup
                 </Button>
@@ -474,10 +472,9 @@ export function PaymentReminderDialog({
                 </span>
                 <Button
                   type="button"
-                  size="xs"
                   variant="ghost"
                   onClick={() => void handleCopyMessage()}
-                  className="h-6 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                  className="h-8 gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground sm:h-7"
                 >
                   {copiedTextId === activeCustomer.id ? (
                     <>
@@ -500,8 +497,13 @@ export function PaymentReminderDialog({
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3.5 sm:px-5 sm:py-4">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => onOpenChange(false)}
+          className="min-h-11 sm:min-h-9"
+        >
           Close
         </Button>
         {activeEntry && (
@@ -509,7 +511,7 @@ export function PaymentReminderDialog({
             type="button"
             disabled={isSharing}
             onClick={() => void handleSendWhatsApp()}
-            className="gap-1.5"
+            className="min-h-11 gap-1.5 sm:min-h-9"
           >
             {isSharing ? (
               <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />

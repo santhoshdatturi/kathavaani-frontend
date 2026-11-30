@@ -187,7 +187,7 @@ export function DashboardPage() {
     <AppShell
       crumbs={[{ label: "Ledger", to: "/ledger" }, { label: "Dashboard" }]}
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <div
             role="group"
             aria-label="Statistics timeframe"
@@ -198,7 +198,7 @@ export function DashboardPage() {
                 key={option}
                 type="button"
                 onClick={() => setDays(option)}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                className={`min-h-9 rounded-md px-2.5 py-1 text-sm font-semibold transition-colors sm:min-h-0 sm:text-xs ${
                   days === option
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -209,12 +209,12 @@ export function DashboardPage() {
             ))}
           </div>
           <Button
-            size="sm"
             variant="outline"
             render={<Link to="/ledger" />}
-            className="gap-1.5 rounded-lg"
+            className="h-10 gap-1.5 rounded-lg px-3 sm:h-8"
           >
-            <span>Open ledger</span>
+            <span className="hidden sm:inline">Open ledger</span>
+            <span className="sm:hidden">Ledger</span>
             <ArrowRightIcon className="size-3.5" aria-hidden="true" />
           </Button>
         </div>
@@ -371,12 +371,12 @@ export function DashboardPage() {
                 size="sm"
                 className="rounded-2xl border border-border bg-card shadow-xs ring-0 lg:col-span-8"
               >
-                <CardHeader className="border-b border-border pb-3">
-                  <div>
+                <CardHeader className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
                     <CardTitle className="font-sans text-base font-bold">
                       Daily cashflow ({days} days)
                     </CardTitle>
-                    <CardDescription className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                    <CardDescription className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                       {cashflowKind === "customer" ? (
                         <>
                           <span className="inline-flex items-center gap-1">
@@ -386,14 +386,18 @@ export function DashboardPage() {
                             />
                             <span>Credit given {formatINR(periodCustCredit)}</span>
                           </span>
-                          <span aria-hidden="true">·</span>
+                          <span className="hidden sm:inline" aria-hidden="true">
+                            ·
+                          </span>
                           <span className="inline-flex items-center gap-1">
                             <ArrowDownLeftIcon className="size-3 text-primary" aria-hidden="true" />
                             <span>Received {formatINR(periodCustPaid)}</span>
                           </span>
                           {customerCollectionRate !== null && (
                             <>
-                              <span aria-hidden="true">·</span>
+                              <span className="hidden sm:inline" aria-hidden="true">
+                                ·
+                              </span>
                               <span>{customerCollectionRate}% collected</span>
                             </>
                           )}
@@ -407,14 +411,18 @@ export function DashboardPage() {
                             />
                             <span>Stock credit {formatINR(periodSupCredit)}</span>
                           </span>
-                          <span aria-hidden="true">·</span>
+                          <span className="hidden sm:inline" aria-hidden="true">
+                            ·
+                          </span>
                           <span className="inline-flex items-center gap-1">
                             <ArrowDownLeftIcon className="size-3 text-primary" aria-hidden="true" />
                             <span>Paid {formatINR(periodSupPaid)}</span>
                           </span>
                           {supplierRepaymentRate !== null && (
                             <>
-                              <span aria-hidden="true">·</span>
+                              <span className="hidden sm:inline" aria-hidden="true">
+                                ·
+                              </span>
                               <span>{supplierRepaymentRate}% paid back</span>
                             </>
                           )}
@@ -422,7 +430,7 @@ export function DashboardPage() {
                       )}
                     </CardDescription>
                   </div>
-                  <CardAction>
+                  <CardAction className="w-full self-stretch sm:w-auto sm:self-start">
                     <Tabs
                       value={cashflowKind}
                       onValueChange={(v) => {
@@ -431,13 +439,13 @@ export function DashboardPage() {
                         }
                       }}
                     >
-                      <TabsList className="h-8">
-                        <TabsTrigger value="customer" className="gap-1.5 px-2.5 text-xs">
-                          <UsersIcon className="size-3.5" aria-hidden="true" />
+                      <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-fit">
+                        <TabsTrigger value="customer" className="gap-1.5">
+                          <UsersIcon aria-hidden="true" />
                           <span>Customers</span>
                         </TabsTrigger>
-                        <TabsTrigger value="supplier" className="gap-1.5 px-2.5 text-xs">
-                          <TruckIcon className="size-3.5" aria-hidden="true" />
+                        <TabsTrigger value="supplier" className="gap-1.5">
+                          <TruckIcon aria-hidden="true" />
                           <span>Suppliers</span>
                         </TabsTrigger>
                       </TabsList>

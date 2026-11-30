@@ -68,16 +68,15 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
       actions={
         <Button
           type="button"
-          size="sm"
           onClick={() => voiceActionsRef.current?.openCreateDialog(effectiveKind)}
-          className="gap-1.5 rounded-lg"
+          className="h-10 gap-1.5 rounded-lg px-3.5 sm:h-8 sm:px-3"
         >
           <NewPartyIcon partyKind={effectiveKind} />
           <span>{isSupplier ? "New supplier" : "New customer"}</span>
         </Button>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-4 pb-20">
         {showTabs && (
           <Tabs
             value={activeKind}
@@ -97,9 +96,9 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
             >
               <TabsTrigger
                 value="customer"
-                className="min-h-11 justify-between rounded-xl px-3.5 py-2 text-left data-active:bg-card data-active:shadow-xs"
+                className="flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left data-active:bg-card data-active:shadow-xs sm:min-h-11 sm:flex-row sm:items-center sm:justify-between sm:px-3.5"
               >
-                <span className="flex items-center gap-2 text-sm font-semibold">
+                <span className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2">
                   <UsersIcon className="size-4 shrink-0" aria-hidden="true" />
                   <span>Customers</span>
                 </span>
@@ -110,9 +109,9 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
 
               <TabsTrigger
                 value="supplier"
-                className="min-h-11 justify-between rounded-xl px-3.5 py-2 text-left data-active:bg-card data-active:shadow-xs"
+                className="flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left data-active:bg-card data-active:shadow-xs sm:min-h-11 sm:flex-row sm:items-center sm:justify-between sm:px-3.5"
               >
-                <span className="flex items-center gap-2 text-sm font-semibold">
+                <span className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2">
                   <TruckIcon className="size-4 shrink-0" aria-hidden="true" />
                   <span>Suppliers</span>
                 </span>

@@ -312,10 +312,11 @@ export function BatchVoiceReviewDialog({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           onClick={() => !isSubmitting && onOpenChange(false)}
           disabled={isSubmitting}
           aria-label="Close review dialog"
+          className="size-10 sm:size-8"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </Button>
@@ -349,7 +350,7 @@ export function BatchVoiceReviewDialog({
                     : "border-border"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2.5">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     {row.selectedParty && !row.isPickingCandidate ? (
                       <>
@@ -412,7 +413,7 @@ export function BatchVoiceReviewDialog({
                     )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
                     <button
                       type="button"
                       disabled={isSubmitting}
@@ -424,7 +425,7 @@ export function BatchVoiceReviewDialog({
                           txDirection: prev.txDirection === "credit" ? "payment" : "credit",
                         }))
                       }
-                      className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-colors sm:size-8 ${
                         isCredit
                           ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
                           : "bg-primary/15 text-primary hover:bg-primary/25"
@@ -437,7 +438,7 @@ export function BatchVoiceReviewDialog({
                       )}
                     </button>
 
-                    <div className="relative w-24">
+                    <div className="relative flex-1 sm:w-24 sm:flex-none">
                       <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 font-mono text-xs font-semibold text-muted-foreground">
                         ₹
                       </span>
@@ -449,7 +450,7 @@ export function BatchVoiceReviewDialog({
                         aria-label={`Amount for entry ${idx + 1}`}
                         aria-invalid={amountInvalid}
                         placeholder="0"
-                        className="h-8 pr-2 pl-6 text-right font-mono text-sm font-bold tabular-nums"
+                        className="h-10 pr-2 pl-6 text-right font-mono text-sm font-bold tabular-nums sm:h-8"
                         onChange={(e) =>
                           updateRow(row.id, (prev) => ({ ...prev, amount: e.target.value }))
                         }
@@ -459,11 +460,11 @@ export function BatchVoiceReviewDialog({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon-xs"
+                      size="icon"
                       disabled={isSubmitting}
                       onClick={() => removeRow(row.id)}
                       aria-label={`Remove entry ${idx + 1}`}
-                      className="text-muted-foreground hover:text-destructive"
+                      className="size-10 text-muted-foreground hover:text-destructive sm:size-7"
                     >
                       <XIcon className="size-3.5" aria-hidden="true" />
                     </Button>
@@ -516,7 +517,7 @@ export function BatchVoiceReviewDialog({
               disabled={isSubmitting}
               aria-pressed={attachAudio}
               onClick={() => setAttachAudio((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors sm:min-h-0 sm:px-2.5 ${
                 attachAudio
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border bg-muted/40 text-muted-foreground"
@@ -534,6 +535,7 @@ export function BatchVoiceReviewDialog({
             variant="outline"
             disabled={isSubmitting}
             onClick={() => onOpenChange(false)}
+            className="min-h-11 sm:min-h-9"
           >
             Cancel
           </Button>
@@ -541,6 +543,7 @@ export function BatchVoiceReviewDialog({
             type="button"
             disabled={!allRowsValid || isSubmitting}
             onClick={() => void handleConfirmAll()}
+            className="min-h-11 sm:min-h-9"
           >
             {isSubmitting ? (
               <>

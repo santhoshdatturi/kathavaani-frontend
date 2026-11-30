@@ -46,13 +46,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="flex h-12 shrink-0 flex-row items-center gap-2 overflow-hidden border-b border-sidebar-border px-3 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+      <SidebarHeader className="flex h-14 shrink-0 flex-row items-center gap-2 overflow-hidden border-b border-sidebar-border px-4 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 md:h-12 md:px-3">
         <Link
           to="/ledger"
           aria-label="Khatha Vaani"
-          className="flex min-w-0 items-center gap-2 text-sidebar-foreground"
+          className="flex min-w-0 items-center gap-2.5 text-sidebar-foreground md:gap-2"
         >
-          <BrandLogo className="size-6 shrink-0" aria-hidden="true" />
+          <BrandLogo className="size-7 shrink-0 md:size-6" aria-hidden="true" />
           <BrandWordmark
             className="shrink-0 whitespace-nowrap! text-sidebar-foreground transition-opacity duration-200 group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0"
             aria-hidden="true"
@@ -61,12 +61,12 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <SidebarGroup className="p-3 md:p-2">
+          <SidebarGroupLabel className="h-9 px-3 font-mono text-xs uppercase tracking-widest text-muted-foreground md:h-8 md:px-2 md:text-[10px]">
             Workspace
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1.5 md:gap-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive =
@@ -79,6 +79,7 @@ export function AppSidebar() {
                       isActive={isActive}
                       tooltip={item.title}
                       render={<Link to={item.to} />}
+                      className="h-12 gap-3 px-3.5 text-base [&_svg]:size-5 md:h-9 md:gap-2 md:px-3 md:text-sm md:[&_svg]:size-4"
                     >
                       <Icon aria-hidden="true" />
                       <span className="whitespace-nowrap">{item.title}</span>
@@ -91,8 +92,8 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="overflow-hidden border-t border-sidebar-border px-2.5 py-2">
-        <div className="flex h-8 w-full items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center">
+      <SidebarFooter className="overflow-hidden border-t border-sidebar-border px-3.5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-2.5 md:py-2">
+        <div className="flex min-h-12 w-full items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center md:h-8 md:min-h-0">
           <div className="flex min-w-0 flex-1 items-center overflow-hidden group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center">
             <UserButton
               showName
@@ -100,18 +101,18 @@ export function AppSidebar() {
                 elements: {
                   rootBox: "flex! w-full! group-data-[collapsible=icon]:w-auto!",
                   userButtonTrigger:
-                    "flex! w-full! justify-between! rounded-md px-1 py-1 hover:bg-sidebar-accent group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:px-0!",
+                    "flex! min-h-11! w-full! justify-between! rounded-md px-1.5 py-1.5 hover:bg-sidebar-accent group-data-[collapsible=icon]:min-h-0! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:px-0! md:min-h-0! md:px-1 md:py-1",
                   userButtonBox:
-                    "flex! w-full! items-center! justify-between! gap-2 group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:justify-center!",
-                  userButtonAvatarBox: "order-last shrink-0",
+                    "flex! w-full! items-center! justify-between! gap-2.5 group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:justify-center! md:gap-2",
+                  userButtonAvatarBox: "order-last shrink-0 size-9! md:size-7!",
                   userButtonOuterIdentifier:
-                    "order-first truncate! whitespace-nowrap! text-left text-xs font-medium text-sidebar-foreground transition-opacity duration-200 group-data-[collapsible=icon]:w-0! group-data-[collapsible=icon]:overflow-hidden! group-data-[collapsible=icon]:opacity-0!",
+                    "order-first truncate! whitespace-nowrap! text-left text-sm! font-medium text-sidebar-foreground transition-opacity duration-200 group-data-[collapsible=icon]:w-0! group-data-[collapsible=icon]:overflow-hidden! group-data-[collapsible=icon]:opacity-0! md:text-xs!",
                 },
               }}
             />
           </div>
-          <div className="flex h-8 shrink-0 items-center gap-1.5 transition-opacity duration-200 group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0">
-            <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
+          <div className="flex min-h-11 shrink-0 items-center gap-2 transition-opacity duration-200 group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0 md:h-8 md:min-h-0 md:gap-1.5">
+            <Separator orientation="vertical" className="h-5 data-vertical:self-center md:h-4" />
             <ThemeToggle />
           </div>
         </div>

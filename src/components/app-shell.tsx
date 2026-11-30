@@ -27,22 +27,32 @@ export function AppShell({ crumbs, actions, children }: AppShellProps) {
 
   const headerContent = (
     <>
-      <Breadcrumb className="min-w-0">
-        <BreadcrumbList className="flex-nowrap items-center">
+      <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
+        <BreadcrumbList className="flex-nowrap items-center overflow-hidden">
           {crumbs.map((crumb, index) => {
             const isLast = index === crumbs.length - 1;
+            const hideParentOnMobile = crumbs.length > 1 && !isLast;
             return (
-              <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1.5">
-                {index > 0 ? <BreadcrumbSeparator /> : null}
-                <BreadcrumbItem>
+              <span
+                key={`${crumb.label}-${index}`}
+                className={
+                  hideParentOnMobile
+                    ? "hidden items-center gap-1.5 sm:inline-flex"
+                    : "inline-flex min-w-0 items-center gap-1.5"
+                }
+              >
+                {index > 0 ? (
+                  <BreadcrumbSeparator className="hidden shrink-0 sm:inline-flex" />
+                ) : null}
+                <BreadcrumbItem className="min-w-0">
                   {isLast || !crumb.to ? (
-                    <BreadcrumbPage className="max-w-64 truncate text-xs font-medium">
+                    <BreadcrumbPage className="block truncate text-xs font-medium">
                       {crumb.label}
                     </BreadcrumbPage>
                   ) : (
                     <BreadcrumbLink
                       render={<Link to={crumb.to} />}
-                      className="text-xs text-muted-foreground hover:text-foreground"
+                      className="shrink-0 whitespace-nowrap text-xs text-muted-foreground hover:text-foreground"
                     >
                       {crumb.label}
                     </BreadcrumbLink>
@@ -54,7 +64,9 @@ export function AppShell({ crumbs, actions, children }: AppShellProps) {
         </BreadcrumbList>
       </Breadcrumb>
 
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">{actions}</div>
+      ) : null}
     </>
   );
 

@@ -110,7 +110,7 @@ Use Zod strictly for front-end validation (form inputs, client state, URL/search
 # Component Rules (shadcn/ui & Base UI)
 
 - Use shadcn/ui components wherever appropriate.
-- **Never modify primitive shadcn UI components** in `src/components/ui/`. These are managed by the shadcn CLI (`base-luma` style on `@base-ui/react`) and must stay in sync with upstream. Build wrapper components in `src/components/` instead if customization is needed.
+- **Be intentional with primitive shadcn UI components** in `src/components/ui/`. They originate from the shadcn CLI (`base-luma` style on `@base-ui/react`), with central mobile-first customizations (such as viewport-height tab sizing in `src/components/ui/tabs.tsx` and mobile drawer sizing in `src/components/ui/sidebar.tsx`). Do not blindly overwrite them with `shadcn add`; keep shared mobile/theme adjustments centralized in `src/components/ui/` and build wrapper components in `src/components/` for domain-specific behavior.
 - **Form Controls & Base UI `<SelectValue>`**:
   - Prefer `RadioGroup` over `Select` for small/binary option sets.
   - **Base UI `<SelectValue>`**: Never self-close `<SelectValue />` as it prints raw enum/value strings. Always pass formatted text or a lookup such as `{options.find((o) => o.value === val)?.label}` inside it.
@@ -147,13 +147,21 @@ When building or modifying navbars for layouts with sidebars (e.g., dashboards):
 - **Dynamic Centering**: Do not apply `max-w-6xl mx-auto` statically to a dashboard navbar if the sidebar is outside the main content area. The sidebar's width will cause the navbar to center within the remaining space, breaking alignment with the landing page. Instead, conditionally apply it only when the sidebar is collapsed: `className={cn(..., state === "collapsed" && "mx-auto max-w-6xl")}`.
 - **Perfect Logo Alignment**: To ensure a dashboard logo aligns cleanly with a landing page logo when the sidebar is collapsed, offset the width of the `SidebarTrigger` and its margins (e.g., apply a negative left margin when the sidebar is collapsed so it is pulled into the left gutter and doesn't push the logo out of position).
 
+# Mobile-First & Touch Target Rules
+
+- **Mobile-first Tailwind breakpoints**: Style base classes for phones (`<640px`) first, then tighten spacing or sizing at `sm:` / `md:` / `lg:` for desktop. Never leave compact desktop sizes (`h-8`, `size-8`, `text-xs`) as the unprefixed base on interactive controls.
+- **Touch targets**: Interactive buttons, triggers, and links on mobile (`<640px`) must provide comfortable touch height (`>= 44px` / `h-11` / `size-11`, or `clamp(..., dvh, ...)` in shared primitives). Do not use `<Button>` with `size="xs"`, `size="icon-xs"`, `size="sm"`, or `size="icon-sm"` outside `src/components/ui/` unless paired with responsive height overrides (`h-11 sm:h-8`).
+- **Centralized `Tabs` height**: Never add manual fixed height overrides (`h-8`, `h-9`, `h-11`, etc.) to `<TabsList>` on pages. Let [src/components/ui/tabs.tsx](src/components/ui/tabs.tsx) scale horizontal tabs with viewport height (`clamp(2.625rem,5.5dvh,3.25rem)` below `sm:`, `sm:h-9` on desktop). Only `h-auto!` is allowed when triggers intentionally stack multi-line content (e.g., label + balance in `party-list-view.tsx`).
+- **Fluid root typography & safe areas**: Preserve the mobile `html` `font-size: clamp(16px, 4.1vw, 18px)` rule (`@media (max-width: 639px)`) in `src/index.css` so `rem` sizes scale evenly across phone widths. Keep `viewport-fit=cover` out of `index.html` so mobile browsers keep system gesture/navigation bars outside the viewport instead of overlapping footers or floating action buttons.
+- **Overflow & header balance**: Guard flex/grid children with `min-w-0`, allow multi-control bars to wrap or stack below `sm:`, and verify top-bar buttons leave room for `SidebarTrigger` on `360px` screens.
+
 # UI & End-to-End Testing
 
 A green typecheck/lint run tells you nothing about whether the screen looks right.
 
 - Screenshot every screen you touch, at least once, and look at it before you say it's done.
-- Check dark mode (`.dark`).
-- Look specifically for clipped or truncated text, overlapping views, content under safe areas, missing empty states, and missing loading states.
+- Verify **multiple mobile viewports** (e.g., short narrow phone `360x800` and tall phone `440x956`) in addition to desktop and dark mode (`.dark`).
+- Look specifically for clipped or truncated text, tiny touch targets, overlapping views, content under system navigation bars, missing empty states, and missing loading states.
 - Exercise interactive flows end to end including unhappy paths (validation failures, failed requests), and report honestly if any step failed.
 
 # Keeping this file current (Failure Log)
@@ -166,3 +174,6 @@ This section is a failure log, not a wishlist. Every line below exists because i
 - Self-closing Base UI `<SelectValue />` prints raw enum values instead of display labels. Always pass formatted text or a label lookup inside `<SelectValue>...</SelectValue>`.
 - Static `SidebarHeader` vertical alignment breaks because shadcn's `SidebarHeader` defaults to `flex-col`. Always add `flex-row` when centering items horizontally/vertically on one row.
 - Forwarding raw backend error messages and infrastructure terms leaks implementation details into user alerts. Always map errors on the client via `AppErrorCode` / HTTP status codes in `src/lib/errors.ts` and keep copy strictly non-technical and ID-free.
+- Using small `<Button>` size presets (`size="sm"`, `size="xs"`, `size="icon-sm"`, `size="icon-xs"`) on mobile screens shrinks tap targets too far. Use `default`/`lg` or responsive height overrides (`h-11 sm:h-8`).
+- Overriding `<TabsList>` heights per page (`h-8`, `h-9`, `h-11`) breaks viewport-height scaling across different phones. Leave height centralized in `src/components/ui/tabs.tsx` unless stacking multi-line triggers with `h-auto!`.
+- Setting `viewport-fit=cover` in `index.html` lets mobile browser gesture/navigation bars overlap sidebar footers and fixed controls. Keep `viewport-fit=cover` omitted from the viewport meta tag.

@@ -36,13 +36,13 @@ export function ThemeToggle() {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label="Theme preference"
-            className="text-muted-foreground hover:text-foreground"
+            className="size-10 text-muted-foreground hover:text-foreground md:size-8"
           />
         }
       >
-        <ActiveIcon className="size-4" aria-hidden="true" />
+        <ActiveIcon className="size-5 md:size-4" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
         {THEME_OPTIONS.map((option) => {

@@ -20,12 +20,12 @@ export function WorkspaceLayout() {
       <AppSidebar />
 
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2.5 border-b border-border bg-background/90 px-4 backdrop-blur-sm">
-          <SidebarTrigger className="size-7 shrink-0 text-muted-foreground hover:text-foreground" />
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur-sm sm:h-12 sm:gap-2.5 sm:px-4">
+          <SidebarTrigger className="size-11 shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-5 sm:size-8 sm:[&_svg]:size-4" />
           <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
           <div
             ref={setHeaderSlotEl}
-            className="flex min-w-0 flex-1 items-center justify-between gap-3"
+            className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3"
           />
         </header>
 

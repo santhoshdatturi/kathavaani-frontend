@@ -220,9 +220,8 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => setIsEditOpen(true)}
-            className="gap-1.5 rounded-lg"
+            className="h-10 gap-1.5 rounded-lg px-3 sm:h-8"
           >
             <PencilIcon className="size-3.5" aria-hidden="true" />
             <span>Edit</span>
@@ -230,9 +229,8 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => setIsArchiveOpen(true)}
-            className="gap-1.5 rounded-lg text-destructive hover:text-destructive"
+            className="h-10 min-w-10 gap-1.5 rounded-lg px-3 text-destructive hover:text-destructive sm:h-8 sm:min-w-0"
           >
             <ArchiveIcon className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Archive</span>
@@ -263,11 +261,11 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="text-left sm:text-right">
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 {isSupplier ? "Amount owed" : "Current balance"}
               </p>
-              <div className="mt-0.5 flex items-center justify-end gap-1.5">
+              <div className="mt-0.5 flex items-center justify-start gap-1.5 sm:justify-end">
                 {!isSupplier && isPositive && (
                   <ArrowDownLeftIcon className="size-5 text-primary" aria-hidden="true" />
                 )}
@@ -308,7 +306,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
             </div>
           )}
 
-          <div className="mt-4 flex items-center gap-2.5 border-t border-border pt-3.5">
+          <div className="mt-4 flex items-center gap-2 border-t border-border pt-3.5 sm:gap-2.5">
             <Button
               type="button"
               variant="outline"
@@ -318,10 +316,10 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                   defaultType: isSupplier ? "credit_received" : "credit_given",
                 })
               }
-              className="min-h-12 flex-1 gap-2 rounded-xl font-semibold"
+              className="min-h-11 min-w-0 flex-1 gap-1.5 rounded-xl px-2.5 text-xs font-semibold sm:min-h-12 sm:gap-2 sm:px-4 sm:text-sm"
             >
-              <ArrowUpRightIcon className="size-4 text-destructive" aria-hidden="true" />
-              <span>{isSupplier ? "Add credit owed" : "Add credit"}</span>
+              <ArrowUpRightIcon className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+              <span className="truncate">{isSupplier ? "Add credit owed" : "Add credit"}</span>
             </Button>
 
             {!isSupplier && isPositive && (
@@ -333,7 +331,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                 aria-label="Send payment reminder"
                 title="Send payment reminder"
                 onClick={() => void handleOpenReminder()}
-                className="size-12 shrink-0 rounded-xl border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary"
+                className="size-11 shrink-0 rounded-xl border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary sm:size-12"
               >
                 {isDraftingReminder ? (
                   <Loader2Icon className="size-5 animate-spin" aria-hidden="true" />
@@ -351,10 +349,10 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                   defaultType: isSupplier ? "payment_made" : "payment_received",
                 })
               }
-              className="min-h-12 flex-1 gap-2 rounded-xl font-semibold"
+              className="min-h-11 min-w-0 flex-1 gap-1.5 rounded-xl px-2.5 text-xs font-semibold sm:min-h-12 sm:gap-2 sm:px-4 sm:text-sm"
             >
-              <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
-              <span>Record payment</span>
+              <ArrowDownLeftIcon className="size-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Record payment</span>
             </Button>
           </div>
         </div>

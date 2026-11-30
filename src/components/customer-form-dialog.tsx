@@ -582,7 +582,7 @@ export function CustomerFormDialog({
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-2 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
           {isRecording ? (
             <div className="flex w-full items-center gap-2">
               <Button
@@ -595,7 +595,7 @@ export function CustomerFormDialog({
               >
                 <XIcon className="size-4" aria-hidden="true" />
               </Button>
-              <div className="flex h-11 flex-1 items-center gap-2.5 rounded-full border border-border bg-background pr-1.5 pl-3.5">
+              <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-background pr-1.5 pl-3 sm:gap-2.5 sm:pl-3.5">
                 <span
                   className="size-2 shrink-0 animate-pulse rounded-full bg-destructive"
                   aria-hidden="true"
@@ -621,9 +621,8 @@ export function CustomerFormDialog({
                 <Button
                   type="button"
                   variant="destructive"
-                  size="sm"
                   onClick={handleStopVoiceFill}
-                  className="h-8 shrink-0 gap-1.5 rounded-full px-3.5 font-semibold"
+                  className="h-9 shrink-0 gap-1.5 rounded-full px-3.5 font-semibold"
                 >
                   <SquareIcon className="size-3 fill-current" aria-hidden="true" />
                   <span>Stop</span>
@@ -634,9 +633,9 @@ export function CustomerFormDialog({
             <>
               <div className="flex items-center gap-2">
                 {voiceFillMutation.isPending ? (
-                  <div className="flex h-11 items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-semibold text-foreground">
+                  <div className="flex h-11 items-center gap-2 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground sm:px-3.5">
                     <Loader2Icon className="size-4 animate-spin text-primary" aria-hidden="true" />
-                    <span>Analyzing</span>
+                    <span className="hidden sm:inline">Analyzing</span>
                   </div>
                 ) : (
                   <Button

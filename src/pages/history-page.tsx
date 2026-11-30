@@ -49,31 +49,31 @@ export function HistoryPage() {
     }
   }
 
+  const filterTabs = (
+    <Tabs value={kindFilter} onValueChange={handleFilterChange}>
+      <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
+        <TabsTrigger value="all">All</TabsTrigger>
+        <TabsTrigger value="customer" className="gap-1.5">
+          <UsersIcon aria-hidden="true" />
+          <span>Customers</span>
+        </TabsTrigger>
+        <TabsTrigger value="supplier" className="gap-1.5">
+          <TruckIcon aria-hidden="true" />
+          <span>Suppliers</span>
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+
   return (
     <AppShell
       crumbs={[{ label: "Ledger", to: "/ledger" }, { label: "History" }]}
-      actions={
-        <Tabs value={kindFilter} onValueChange={handleFilterChange}>
-          <TabsList className="h-8">
-            <TabsTrigger value="all" className="px-2.5 text-xs">
-              All
-            </TabsTrigger>
-            <TabsTrigger value="customer" className="gap-1.5 px-2.5 text-xs">
-              <UsersIcon className="size-3.5" aria-hidden="true" />
-              <span>Customers</span>
-            </TabsTrigger>
-            <TabsTrigger value="supplier" className="gap-1.5 px-2.5 text-xs">
-              <TruckIcon className="size-3.5" aria-hidden="true" />
-              <span>Suppliers</span>
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      }
+      actions={<div className="hidden sm:block">{filterTabs}</div>}
     >
-      <div className="space-y-6 pb-20">
+      <div className="space-y-5 pb-20 sm:space-y-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-sans text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="font-sans text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               History
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -84,6 +84,8 @@ export function HistoryPage() {
             <p className="text-xs font-medium text-muted-foreground">{rangeLabel}</p>
           )}
         </div>
+
+        <div className="sm:hidden">{filterTabs}</div>
 
         {historyQuery.isLoading ? (
           <div className="flex items-center justify-center rounded-2xl border border-border bg-card py-24">
@@ -98,7 +100,11 @@ export function HistoryPage() {
             <p className="text-sm font-medium text-foreground">
               Could not load transaction history right now.
             </p>
-            <Button size="sm" variant="outline" onClick={() => historyQuery.refetch()}>
+            <Button
+              variant="outline"
+              onClick={() => historyQuery.refetch()}
+              className="h-10 px-4 sm:h-8 sm:px-3"
+            >
               Try again
             </Button>
           </div>
@@ -126,20 +132,20 @@ export function HistoryPage() {
               {(page > 0 || hasNext) && (
                 <div className="flex items-center justify-between border-t border-border pt-3">
                   <Button
-                    size="sm"
                     variant="outline"
                     disabled={page === 0 || historyQuery.isFetching}
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
+                    className="h-10 px-3.5 sm:h-8 sm:px-3"
                   >
                     <ChevronLeftIcon className="size-4" aria-hidden="true" />
                     <span>Previous</span>
                   </Button>
                   <span className="text-xs font-medium text-muted-foreground">Page {page + 1}</span>
                   <Button
-                    size="sm"
                     variant="outline"
                     disabled={!hasNext || historyQuery.isFetching}
                     onClick={() => setPage((p) => p + 1)}
+                    className="h-10 px-3.5 sm:h-8 sm:px-3"
                   >
                     <span>Next</span>
                     <ChevronRightIcon className="size-4" aria-hidden="true" />
