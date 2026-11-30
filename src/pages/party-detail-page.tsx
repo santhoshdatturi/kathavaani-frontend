@@ -241,10 +241,15 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
       }
     >
       <div className="space-y-5 pb-20">
-        <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xs sm:p-6">
+        <div className="rounded-2xl border border-border bg-card px-3.5 py-3 text-card-foreground shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-4">
-              <CustomerAvatar name={party.name} photoFileId={party.photo_file_id} size="lg" />
+            <div className="flex min-w-0 items-center gap-3">
+              <CustomerAvatar
+                name={party.name}
+                photoFileId={party.photo_file_id}
+                size="lg"
+                partyKindBadge={partyKind}
+              />
               <div className="min-w-0 space-y-1">
                 <h1 className="truncate font-sans text-xl font-bold tracking-tight sm:text-2xl">
                   {party.name}
@@ -303,7 +308,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
             </div>
           )}
 
-          <div className="mt-5 flex items-center gap-2.5 border-t border-border pt-4">
+          <div className="mt-4 flex items-center gap-2.5 border-t border-border pt-3.5">
             <Button
               type="button"
               variant="outline"
@@ -354,9 +359,9 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xs sm:p-6">
+        <div className="rounded-2xl border border-border bg-card px-3.5 py-3 text-card-foreground shadow-xs">
           <div className="flex items-center gap-2">
-            <ReceiptTextIcon className="size-4 text-primary" aria-hidden="true" />
+            <ReceiptTextIcon className="size-4" aria-hidden="true" />
             <h2 className="font-sans text-base font-semibold">Transactions</h2>
           </div>
 

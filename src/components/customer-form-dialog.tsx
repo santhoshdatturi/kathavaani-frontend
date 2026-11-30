@@ -383,11 +383,7 @@ export function CustomerFormDialog({
     >
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <div
-            className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
-              isSupplier ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
-            }`}
-          >
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
             {isEditing ? (
               isSupplier ? (
                 <TruckIcon className="size-4.5" aria-hidden="true" />
@@ -443,12 +439,12 @@ export function CustomerFormDialog({
                   className="size-14 text-base"
                 />
               ) : (
-                <div className="flex size-14 items-center justify-center rounded-full border border-dashed border-input bg-background/80 font-sans text-base font-semibold text-primary/80 transition-colors group-hover:border-primary/50">
+                <div className="flex size-14 items-center justify-center rounded-full border border-dashed border-input bg-muted/60 font-sans text-base font-semibold text-foreground transition-colors group-hover:border-foreground/40">
                   {watchedName.trim() ? (
                     getInitials(watchedName)
                   ) : (
                     <CameraIcon
-                      className="size-5 text-muted-foreground transition-colors group-hover:text-primary"
+                      className="size-5 text-muted-foreground transition-colors group-hover:text-foreground"
                       aria-hidden="true"
                     />
                   )}
@@ -457,11 +453,11 @@ export function CustomerFormDialog({
 
               {isUploadingPhoto && (
                 <span className="absolute inset-0 flex items-center justify-center rounded-full bg-background/75">
-                  <Loader2Icon className="size-5 animate-spin text-primary" aria-hidden="true" />
+                  <Loader2Icon className="size-5 animate-spin text-foreground" aria-hidden="true" />
                 </span>
               )}
 
-              <span className="absolute -right-0.5 -bottom-0.5 flex size-5.5 items-center justify-center rounded-full border border-card bg-primary text-primary-foreground shadow-xs">
+              <span className="absolute -right-0.5 -bottom-0.5 flex size-5.5 items-center justify-center rounded-full border border-border bg-secondary text-secondary-foreground shadow-xs">
                 <CameraIcon className="size-3" aria-hidden="true" />
               </span>
             </label>

@@ -33,6 +33,14 @@ export function HistoryPage() {
   const rawRows = historyQuery.data ?? [];
   const hasNext = rawRows.length > PAGE_SIZE;
   const rows = hasNext ? rawRows.slice(0, PAGE_SIZE) : rawRows;
+  const rangeStart = page * PAGE_SIZE + 1;
+  const rangeEnd = page * PAGE_SIZE + rows.length;
+  const rangeLabel =
+    rangeStart === rangeEnd
+      ? page === 0 && !hasNext
+        ? "Showing 1 entry"
+        : `Showing entry ${rangeStart}`
+      : `Showing ${rangeStart} to ${rangeEnd}`;
 
   function handleFilterChange(value: string) {
     if (value === "all" || value === "customer" || value === "supplier") {
@@ -51,11 +59,11 @@ export function HistoryPage() {
               All
             </TabsTrigger>
             <TabsTrigger value="customer" className="gap-1.5 px-2.5 text-xs">
-              <UsersIcon className="size-3.5 text-primary" aria-hidden="true" />
+              <UsersIcon className="size-3.5" aria-hidden="true" />
               <span>Customers</span>
             </TabsTrigger>
             <TabsTrigger value="supplier" className="gap-1.5 px-2.5 text-xs">
-              <TruckIcon className="size-3.5 text-destructive" aria-hidden="true" />
+              <TruckIcon className="size-3.5" aria-hidden="true" />
               <span>Suppliers</span>
             </TabsTrigger>
           </TabsList>
@@ -73,16 +81,14 @@ export function HistoryPage() {
             </p>
           </div>
           {!historyQuery.isLoading && !historyQuery.isError && rows.length > 0 && (
-            <p className="text-xs font-medium text-muted-foreground">
-              Showing {page * PAGE_SIZE + 1}–{page * PAGE_SIZE + rows.length}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{rangeLabel}</p>
           )}
         </div>
 
         {historyQuery.isLoading ? (
           <div className="flex items-center justify-center rounded-2xl border border-border bg-card py-24">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2Icon className="size-4 animate-spin text-primary" />
+              <Loader2Icon className="size-4 animate-spin" />
               <span>Loading transaction history...</span>
             </div>
           </div>

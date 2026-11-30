@@ -1,4 +1,4 @@
-import { ArrowDownLeftIcon, ArrowUpRightIcon, TruckIcon, UsersIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react";
 import { Link } from "react-router";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { formatINR } from "@/lib/format";
@@ -27,27 +27,18 @@ export function TransactionEntryRow({ tx }: { tx: DashboardRecentTransaction }) 
   return (
     <Link
       to={linkPath}
-      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/50 px-3 py-2.5 transition-colors hover:bg-accent/60"
+      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/50 px-3.5 py-3 transition-colors hover:bg-accent/60"
     >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <CustomerAvatar name={tx.party_name} photoFileId={tx.party_photo_file_id} size="md" />
+      <div className="flex min-w-0 items-center gap-3">
+        <CustomerAvatar
+          name={tx.party_name}
+          photoFileId={tx.party_photo_file_id}
+          size="lg"
+          partyKindBadge={tx.party_kind}
+        />
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <p className="truncate text-sm font-semibold text-foreground">{tx.party_name}</p>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                isSupplier ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
-              }`}
-            >
-              {isSupplier ? (
-                <TruckIcon className="size-2.5" aria-hidden="true" />
-              ) : (
-                <UsersIcon className="size-2.5" aria-hidden="true" />
-              )}
-              <span>{isSupplier ? "Supplier" : "Customer"}</span>
-            </span>
-          </div>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-sm font-semibold text-foreground">{tx.party_name}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {formattedTime}
             {trimmedNote ? ` · ${trimmedNote}` : ""}
           </p>

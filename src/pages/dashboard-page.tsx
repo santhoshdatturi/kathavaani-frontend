@@ -250,7 +250,7 @@ export function DashboardPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    <UsersIcon className="size-3.5 text-primary" aria-hidden="true" />
+                    <UsersIcon className="size-3.5" aria-hidden="true" />
                     <span>To collect</span>
                   </span>
                   <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -273,7 +273,7 @@ export function DashboardPage() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    <TruckIcon className="size-3.5 text-destructive" aria-hidden="true" />
+                    <TruckIcon className="size-3.5" aria-hidden="true" />
                     <span>To pay</span>
                   </span>
                   <span className="flex size-8 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
@@ -293,7 +293,7 @@ export function DashboardPage() {
               <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    <ScaleIcon className="size-3.5 text-foreground" aria-hidden="true" />
+                    <ScaleIcon className="size-3.5" aria-hidden="true" />
                     <span>Net position</span>
                   </span>
                   <span
@@ -352,13 +352,13 @@ export function DashboardPage() {
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
-                    <UsersIcon className="size-3 text-primary" aria-hidden="true" />
+                    <UsersIcon className="size-3" aria-hidden="true" />
                     <ArrowDownLeftIcon className="size-3 text-primary" aria-hidden="true" />
                     <span>{formatINR(periodCustPaid)}</span>
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1">
-                    <TruckIcon className="size-3 text-destructive" aria-hidden="true" />
+                    <TruckIcon className="size-3" aria-hidden="true" />
                     <ArrowUpRightIcon className="size-3 text-destructive" aria-hidden="true" />
                     <span>{formatINR(periodSupPaid)}</span>
                   </span>
@@ -433,11 +433,11 @@ export function DashboardPage() {
                     >
                       <TabsList className="h-8 rounded-lg">
                         <TabsTrigger value="customer" className="gap-1.5 px-2.5 text-xs">
-                          <UsersIcon className="size-3.5 text-primary" aria-hidden="true" />
+                          <UsersIcon className="size-3.5" aria-hidden="true" />
                           <span>Customers</span>
                         </TabsTrigger>
                         <TabsTrigger value="supplier" className="gap-1.5 px-2.5 text-xs">
-                          <TruckIcon className="size-3.5 text-destructive" aria-hidden="true" />
+                          <TruckIcon className="size-3.5" aria-hidden="true" />
                           <span>Suppliers</span>
                         </TabsTrigger>
                       </TabsList>
@@ -592,7 +592,7 @@ export function DashboardPage() {
                       <div className="space-y-2.5 text-xs">
                         <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3 py-2">
                           <span className="flex items-center gap-2 font-medium text-foreground">
-                            <UsersIcon className="size-3.5 text-primary" aria-hidden="true" />
+                            <UsersIcon className="size-3.5" aria-hidden="true" />
                             <span>Customers to collect ({customerSharePct}%)</span>
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono font-bold tabular-nums text-primary">
@@ -602,7 +602,7 @@ export function DashboardPage() {
                         </div>
                         <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3 py-2">
                           <span className="flex items-center gap-2 font-medium text-foreground">
-                            <TruckIcon className="size-3.5 text-destructive" aria-hidden="true" />
+                            <TruckIcon className="size-3.5" aria-hidden="true" />
                             <span>Suppliers to pay ({supplierSharePct}%)</span>
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono font-bold tabular-nums text-destructive">
@@ -621,8 +621,8 @@ export function DashboardPage() {
               {/* Top customers */}
               <Card size="sm" className="rounded-2xl border border-border bg-card shadow-xs ring-0">
                 <CardHeader className="border-b border-border pb-3">
-                  <div className="flex items-center gap-2">
-                    <UsersIcon className="size-4 text-primary" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-card-foreground">
+                    <UsersIcon className="size-4" aria-hidden="true" />
                     <CardTitle className="font-sans text-base font-bold">Top customers</CardTitle>
                   </div>
                   <CardDescription className="text-xs">
@@ -663,15 +663,18 @@ export function DashboardPage() {
                                   )}
                                 </div>
                               </div>
-                              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums text-primary">
-                                <ArrowDownLeftIcon className="size-3.5" aria-hidden="true" />
+                              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                                <ArrowDownLeftIcon
+                                  className="size-3.5 text-primary"
+                                  aria-hidden="true"
+                                />
                                 <span>{formatINR(bal)}</span>
                               </span>
                             </div>
                             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                               <div
                                 style={{ width: `${widthPct}%` }}
-                                className="h-full rounded-full bg-primary"
+                                className="h-full rounded-full bg-foreground/25"
                               />
                             </div>
                           </Link>
@@ -685,8 +688,8 @@ export function DashboardPage() {
               {/* Top suppliers */}
               <Card size="sm" className="rounded-2xl border border-border bg-card shadow-xs ring-0">
                 <CardHeader className="border-b border-border pb-3">
-                  <div className="flex items-center gap-2">
-                    <TruckIcon className="size-4 text-destructive" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-card-foreground">
+                    <TruckIcon className="size-4" aria-hidden="true" />
                     <CardTitle className="font-sans text-base font-bold">Top suppliers</CardTitle>
                   </div>
                   <CardDescription className="text-xs">
@@ -727,15 +730,18 @@ export function DashboardPage() {
                                   )}
                                 </div>
                               </div>
-                              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums text-destructive">
-                                <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                                <ArrowUpRightIcon
+                                  className="size-3.5 text-destructive"
+                                  aria-hidden="true"
+                                />
                                 <span>{formatINR(bal)}</span>
                               </span>
                             </div>
                             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                               <div
                                 style={{ width: `${widthPct}%` }}
-                                className="h-full rounded-full bg-destructive"
+                                className="h-full rounded-full bg-foreground/25"
                               />
                             </div>
                           </Link>

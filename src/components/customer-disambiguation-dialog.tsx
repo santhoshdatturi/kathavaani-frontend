@@ -138,13 +138,7 @@ export function CustomerDisambiguationDialog({
                       {candidate.name}
                     </p>
                     {isSearch && (
-                      <span
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                          isItemSupplier
-                            ? "bg-destructive/10 text-destructive"
-                            : "bg-primary/10 text-primary"
-                        }`}
-                      >
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                         {isItemSupplier ? (
                           <TruckIcon className="size-2.5" aria-hidden="true" />
                         ) : (

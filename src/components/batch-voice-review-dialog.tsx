@@ -293,11 +293,7 @@ export function BatchVoiceReviewDialog({
     >
       <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="flex items-center gap-3">
-          <div
-            className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
-              isSupplierBatch ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
-            }`}
-          >
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
             {isSupplierBatch ? (
               <TruckIcon className="size-4.5" aria-hidden="true" />
             ) : (

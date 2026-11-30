@@ -100,10 +100,10 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
                 className="min-h-11 justify-between rounded-xl px-3.5 py-2 text-left data-active:bg-card data-active:shadow-xs"
               >
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  <UsersIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <UsersIcon className="size-4 shrink-0" aria-hidden="true" />
                   <span>Customers</span>
                 </span>
-                <span className="font-mono text-xs font-bold tabular-nums text-primary">
+                <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
                   {formatINR(totalCustomerDues)}
                 </span>
               </TabsTrigger>
@@ -113,10 +113,10 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
                 className="min-h-11 justify-between rounded-xl px-3.5 py-2 text-left data-active:bg-card data-active:shadow-xs"
               >
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  <TruckIcon className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+                  <TruckIcon className="size-4 shrink-0" aria-hidden="true" />
                   <span>Suppliers</span>
                 </span>
-                <span className="font-mono text-xs font-bold tabular-nums text-destructive">
+                <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
                   {formatINR(totalSupplierPayables)}
                 </span>
               </TabsTrigger>
@@ -173,7 +173,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
           </div>
         ) : parties.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               {isSupplier ? (
                 <TruckIcon className="size-6" aria-hidden="true" />
               ) : (
@@ -221,10 +221,10 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
                 <Link
                   key={party.id}
                   to={`${detailPrefix}/${party.id}`}
-                  className="flex min-h-18 items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xs transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-card-foreground shadow-xs transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <CustomerAvatar name={party.name} photoFileId={party.photo_file_id} />
+                    <CustomerAvatar name={party.name} photoFileId={party.photo_file_id} size="lg" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-sans text-base font-semibold text-foreground">
                         {party.name}
