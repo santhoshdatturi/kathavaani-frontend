@@ -16,7 +16,7 @@ export function useCustomers(query?: string, enabled = true) {
 
   return useQuery({
     queryKey: [...CUSTOMERS_QUERY_KEY, normalizedQuery],
-    queryFn: () => api.listCustomers(normalizedQuery),
+    queryFn: () => (normalizedQuery ? api.searchCustomers(normalizedQuery) : api.listCustomers()),
     enabled,
   });
 }

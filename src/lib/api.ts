@@ -173,13 +173,15 @@ export function createApiClient(getToken: TokenGetter) {
       });
     },
 
-    listCustomers(query?: string): Promise<Customer[]> {
-      const params = new URLSearchParams();
-      if (query && query.trim()) {
-        params.set("q", query.trim());
-      }
-      const qs = params.toString();
-      return request(`/customers${qs ? `?${qs}` : ""}`, {
+    listCustomers(): Promise<Customer[]> {
+      return request("/customers", {
+        schema: z.array(customerSchema),
+      });
+    },
+
+    searchCustomers(query: string): Promise<Customer[]> {
+      const params = new URLSearchParams({ query: query.trim() });
+      return request(`/customers/search?${params.toString()}`, {
         schema: z.array(customerSchema),
       });
     },
@@ -226,13 +228,15 @@ export function createApiClient(getToken: TokenGetter) {
       });
     },
 
-    listSuppliers(query?: string): Promise<Supplier[]> {
-      const params = new URLSearchParams();
-      if (query && query.trim()) {
-        params.set("q", query.trim());
-      }
-      const qs = params.toString();
-      return request(`/suppliers${qs ? `?${qs}` : ""}`, {
+    listSuppliers(): Promise<Supplier[]> {
+      return request("/suppliers", {
+        schema: z.array(supplierSchema),
+      });
+    },
+
+    searchSuppliers(query: string): Promise<Supplier[]> {
+      const params = new URLSearchParams({ query: query.trim() });
+      return request(`/suppliers/search?${params.toString()}`, {
         schema: z.array(supplierSchema),
       });
     },

@@ -16,7 +16,7 @@ export function useSuppliers(query?: string, enabled = true) {
 
   return useQuery({
     queryKey: [...SUPPLIERS_QUERY_KEY, normalizedQuery],
-    queryFn: () => api.listSuppliers(normalizedQuery),
+    queryFn: () => (normalizedQuery ? api.searchSuppliers(normalizedQuery) : api.listSuppliers()),
     enabled,
   });
 }

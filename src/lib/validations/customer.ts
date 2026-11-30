@@ -8,6 +8,7 @@ export const partySchema = z.object({
   photo_file_id: z.string().nullable(),
   outstanding_balance: z.string(),
   is_archived: z.boolean(),
+  last_txn_at: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
 });
