@@ -161,7 +161,7 @@ export function CustomerDisambiguationDialog({
                   <ArrowUpRightIcon className="size-4 text-destructive" aria-hidden="true" />
                 )}
                 <span
-                  className={`font-mono text-sm font-bold tabular-nums ${
+                  className={`font-sans text-sm font-bold tabular-nums ${
                     showGreenIncoming
                       ? "text-primary"
                       : showRedOutgoing

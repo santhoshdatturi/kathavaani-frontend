@@ -88,7 +88,7 @@ export function HomePage() {
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link to="/auth">
+          <Link to="/sign-in">
             <Button variant="default" className="h-10 px-4 sm:h-9">
               Sign in
             </Button>
@@ -110,7 +110,7 @@ export function HomePage() {
               language to record customer credit and payments.
             </p>
           </div>
-          <Link to="/auth" className="block">
+          <Link to="/sign-in" className="block">
             <Button size="lg" className="min-h-12 w-full rounded-xl text-base font-semibold">
               Sign in to get started
             </Button>
@@ -180,7 +180,8 @@ function App() {
       ) : (
         <>
           <Route path="/" element={<HomePage />} />
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
+          <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </>
       )}

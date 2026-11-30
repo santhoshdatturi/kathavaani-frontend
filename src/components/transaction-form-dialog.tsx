@@ -313,7 +313,7 @@ export function TransactionFormDialog({
             aria-describedby={errors.amount ? amountErrorId : undefined}
             {...register("amount")}
             placeholder="200"
-            className="min-h-12 w-full rounded-xl border border-input bg-background px-3.5 font-mono text-lg font-semibold text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive"
+            className="min-h-12 w-full rounded-xl border border-input bg-background px-3.5 font-sans text-lg font-bold tabular-nums text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive"
           />
           {errors.amount && (
             <p id={amountErrorId} className="text-xs text-destructive">

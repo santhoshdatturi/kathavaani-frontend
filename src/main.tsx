@@ -1,13 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ClerkProvider } from "@clerk/react";
-import { shadcn } from "@clerk/themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { ClerkWithRouter } from "@/components/clerk-with-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { env, isClerkConfigured } from "@/lib/env";
+import { isClerkConfigured } from "@/lib/env";
 import { AuthPage } from "@/pages/auth-page";
 import App, { HomePage } from "./App";
 import "./index.css";
@@ -30,18 +29,17 @@ if (!rootElement) {
 const appTree = (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <BrowserRouter>
-        {isClerkConfigured ? (
-          <App />
-        ) : (
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        )}
-        <Toaster position="top-right" />
-      </BrowserRouter>
+      {isClerkConfigured ? (
+        <App />
+      ) : (
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
+          <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      )}
+      <Toaster position="top-right" />
     </TooltipProvider>
   </QueryClientProvider>
 );
@@ -49,17 +47,9 @@ const appTree = (
 createRoot(rootElement).render(
   <StrictMode>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      {isClerkConfigured ? (
-        <ClerkProvider
-          publishableKey={env.VITE_CLERK_PUBLISHABLE_KEY}
-          appearance={{ theme: shadcn }}
-          afterSignOutUrl="/"
-        >
-          {appTree}
-        </ClerkProvider>
-      ) : (
-        appTree
-      )}
+      <BrowserRouter>
+        {isClerkConfigured ? <ClerkWithRouter>{appTree}</ClerkWithRouter> : appTree}
+      </BrowserRouter>
     </ThemeProvider>
   </StrictMode>,
 );

@@ -257,7 +257,7 @@ export function DashboardPage() {
                     <ArrowDownLeftIcon className="size-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-primary">
+                <p className="mt-2 font-sans text-2xl font-bold tracking-tight tabular-nums text-primary">
                   {formatINR(custRecvNum)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -280,7 +280,7 @@ export function DashboardPage() {
                     <ArrowUpRightIcon className="size-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-destructive">
+                <p className="mt-2 font-sans text-2xl font-bold tracking-tight tabular-nums text-destructive">
                   {formatINR(supPayNum)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -315,7 +315,7 @@ export function DashboardPage() {
                   </span>
                 </div>
                 <p
-                  className={`mt-2 font-mono text-2xl font-bold tabular-nums ${
+                  className={`mt-2 font-sans text-2xl font-bold tracking-tight tabular-nums ${
                     netNum > 0
                       ? "text-primary"
                       : netNum < 0
@@ -344,7 +344,7 @@ export function DashboardPage() {
                     <ReceiptTextIcon className="size-4" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-foreground">
+                <p className="mt-2 font-sans text-2xl font-bold tracking-tight tabular-nums text-foreground">
                   {summary.period_tx_count}{" "}
                   <span className="font-sans text-sm font-medium text-muted-foreground">
                     {summary.period_tx_count === 1 ? "entry" : "entries"}
@@ -497,7 +497,7 @@ export function DashboardPage() {
                                       : (supplierFlowConfig[name as keyof typeof supplierFlowConfig]
                                           ?.label ?? String(name))}
                                   </span>
-                                  <span className="font-mono font-semibold tabular-nums text-foreground">
+                                  <span className="font-sans font-bold tabular-nums text-foreground">
                                     {formatINR(Number(value))}
                                   </span>
                                 </div>
@@ -578,7 +578,7 @@ export function DashboardPage() {
                                       {balanceSplitConfig[name as keyof typeof balanceSplitConfig]
                                         ?.label ?? String(name)}
                                     </span>
-                                    <span className="font-mono font-semibold tabular-nums text-foreground">
+                                    <span className="font-sans font-bold tabular-nums text-foreground">
                                       {formatINR(Number(value))}
                                     </span>
                                   </div>
@@ -603,7 +603,7 @@ export function DashboardPage() {
                             <UsersIcon className="size-3.5" aria-hidden="true" />
                             <span>To collect ({customerSharePct}%)</span>
                           </span>
-                          <span className="inline-flex items-center gap-1 font-mono font-bold tabular-nums text-primary">
+                          <span className="inline-flex items-center gap-1 font-sans font-bold tabular-nums text-primary">
                             <ArrowDownLeftIcon className="size-3.5" aria-hidden="true" />
                             <span>{formatINR(custRecvNum)}</span>
                           </span>
@@ -613,7 +613,7 @@ export function DashboardPage() {
                             <TruckIcon className="size-3.5" aria-hidden="true" />
                             <span>To pay ({supplierSharePct}%)</span>
                           </span>
-                          <span className="inline-flex items-center gap-1 font-mono font-bold tabular-nums text-destructive">
+                          <span className="inline-flex items-center gap-1 font-sans font-bold tabular-nums text-destructive">
                             <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                             <span>{formatINR(supPayNum)}</span>
                           </span>
@@ -671,7 +671,7 @@ export function DashboardPage() {
                                   )}
                                 </div>
                               </div>
-                              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                              <span className="inline-flex shrink-0 items-center gap-1 font-sans text-sm font-bold tabular-nums text-foreground">
                                 <ArrowDownLeftIcon
                                   className="size-3.5 text-primary"
                                   aria-hidden="true"
@@ -738,7 +738,7 @@ export function DashboardPage() {
                                   )}
                                 </div>
                               </div>
-                              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums text-foreground">
+                              <span className="inline-flex shrink-0 items-center gap-1 font-sans text-sm font-bold tabular-nums text-foreground">
                                 <ArrowUpRightIcon
                                   className="size-3.5 text-destructive"
                                   aria-hidden="true"

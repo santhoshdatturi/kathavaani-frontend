@@ -50,16 +50,6 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
   const activeQuery = isSupplier ? suppliersQuery : customersQuery;
   const parties = activeQuery.data ?? [];
 
-  const totalCustomerDues = (customersQuery.data ?? []).reduce((sum, party) => {
-    const balance = Number.parseFloat(party.outstanding_balance);
-    return Number.isFinite(balance) ? sum + balance : sum;
-  }, 0);
-
-  const totalSupplierPayables = (suppliersQuery.data ?? []).reduce((sum, party) => {
-    const balance = Number.parseFloat(party.outstanding_balance);
-    return Number.isFinite(balance) ? sum + balance : sum;
-  }, 0);
-
   const detailPrefix = isSupplier ? "/suppliers" : "/customers";
 
   return (
@@ -96,28 +86,18 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
             >
               <TabsTrigger
                 value="customer"
-                className="flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left data-active:bg-card data-active:shadow-xs sm:min-h-11 sm:flex-row sm:items-center sm:justify-between sm:px-3.5"
+                className="min-h-11 justify-center gap-2 rounded-xl px-3.5 py-2 data-active:bg-card data-active:shadow-xs"
               >
-                <span className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2">
-                  <UsersIcon className="size-4 shrink-0" aria-hidden="true" />
-                  <span>Customers</span>
-                </span>
-                <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
-                  {formatINR(totalCustomerDues)}
-                </span>
+                <UsersIcon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="text-sm font-semibold">Customers</span>
               </TabsTrigger>
 
               <TabsTrigger
                 value="supplier"
-                className="flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left data-active:bg-card data-active:shadow-xs sm:min-h-11 sm:flex-row sm:items-center sm:justify-between sm:px-3.5"
+                className="min-h-11 justify-center gap-2 rounded-xl px-3.5 py-2 data-active:bg-card data-active:shadow-xs"
               >
-                <span className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2">
-                  <TruckIcon className="size-4 shrink-0" aria-hidden="true" />
-                  <span>Suppliers</span>
-                </span>
-                <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
-                  {formatINR(totalSupplierPayables)}
-                </span>
+                <TruckIcon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="text-sm font-semibold">Suppliers</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -242,7 +222,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
                     )}
                     {isNegative && (
                       <span
-                        className={`font-mono text-base font-bold ${
+                        className={`font-sans text-base font-bold ${
                           isSupplier ? "text-primary" : "text-destructive"
                         }`}
                         aria-hidden="true"
@@ -251,7 +231,7 @@ export function PartyListView({ partyKind, showTabs = false }: PartyListViewProp
                       </span>
                     )}
                     <p
-                      className={`font-mono text-base font-bold tabular-nums ${
+                      className={`font-sans text-base font-bold tabular-nums ${
                         isPositive || isNegative ? "text-foreground" : "text-muted-foreground"
                       }`}
                     >

@@ -11,7 +11,7 @@ export function SettingsPage() {
   return (
     <AppShell crumbs={[{ label: "Ledger", to: "/ledger" }, { label: "Preferences" }]}>
       {isLoading || !preferences ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex w-full max-w-4xl items-center gap-2 rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
           <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
           <span>Loading preferences</span>
         </div>

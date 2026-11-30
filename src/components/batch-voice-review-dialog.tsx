@@ -382,7 +382,7 @@ export function BatchVoiceReviewDialog({
                           </div>
                           <p className="truncate text-xs text-muted-foreground">
                             Bal:{" "}
-                            <span className="font-mono tabular-nums">
+                            <span className="font-sans font-bold text-foreground tabular-nums">
                               {formatINR(
                                 Number.parseFloat(row.selectedParty.outstanding_balance) || 0,
                               )}
@@ -439,7 +439,7 @@ export function BatchVoiceReviewDialog({
                     </button>
 
                     <div className="relative flex-1 sm:w-24 sm:flex-none">
-                      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 font-mono text-xs font-semibold text-muted-foreground">
+                      <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 font-sans text-xs font-bold text-muted-foreground">
                         ₹
                       </span>
                       <Input
@@ -450,7 +450,7 @@ export function BatchVoiceReviewDialog({
                         aria-label={`Amount for entry ${idx + 1}`}
                         aria-invalid={amountInvalid}
                         placeholder="0"
-                        className="h-10 pr-2 pl-6 text-right font-mono text-sm font-bold tabular-nums sm:h-8"
+                        className="h-10 pr-2 pl-6 text-right font-sans text-sm font-bold tabular-nums sm:h-8"
                         onChange={(e) =>
                           updateRow(row.id, (prev) => ({ ...prev, amount: e.target.value }))
                         }

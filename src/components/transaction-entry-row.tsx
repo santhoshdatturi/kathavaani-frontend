@@ -46,7 +46,7 @@ export function TransactionEntryRow({ tx }: { tx: DashboardRecentTransaction }) 
       </div>
 
       <span
-        className={`inline-flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums ${
+        className={`inline-flex shrink-0 items-center gap-1 font-sans text-sm font-bold tabular-nums ${
           isCredit ? "text-destructive" : "text-primary"
         }`}
       >

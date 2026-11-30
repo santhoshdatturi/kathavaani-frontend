@@ -301,7 +301,7 @@ export function PaymentReminderDialog({
                         <CheckIcon className="size-3 shrink-0 text-primary" aria-hidden="true" />
                       )}
                     </div>
-                    <span className="font-mono text-[11px] font-bold text-primary tabular-nums">
+                    <span className="font-sans text-[11px] font-bold text-primary tabular-nums">
                       {formatINR(bal)}
                     </span>
                   </div>
@@ -341,7 +341,7 @@ export function PaymentReminderDialog({
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 font-mono text-lg font-bold text-primary tabular-nums">
+              <span className="shrink-0 font-sans text-lg font-bold text-primary tabular-nums">
                 {formatINR(activeBalance)}
               </span>
             </div>
@@ -358,7 +358,7 @@ export function PaymentReminderDialog({
                   </span>
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-sm font-semibold text-muted-foreground">
+                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-sans text-sm font-bold text-muted-foreground">
                     ₹
                   </span>
                   <Input
@@ -367,7 +367,7 @@ export function PaymentReminderDialog({
                     inputMode="decimal"
                     value={qrAmountInput}
                     placeholder="Any amount"
-                    className="h-10 pr-3 pl-7 font-mono text-sm font-bold tabular-nums"
+                    className="h-10 pr-3 pl-7 font-sans text-sm font-bold tabular-nums"
                     onChange={(e) => {
                       const val = e.target.value;
                       setQrAmounts((prev) => ({

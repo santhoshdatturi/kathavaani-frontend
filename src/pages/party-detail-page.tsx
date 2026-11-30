@@ -274,7 +274,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                 )}
                 {isNegative && (
                   <span
-                    className={`font-mono text-2xl font-bold ${
+                    className={`font-sans text-2xl font-bold ${
                       isSupplier ? "text-primary" : "text-destructive"
                     }`}
                     aria-hidden="true"
@@ -283,7 +283,7 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
                   </span>
                 )}
                 <p
-                  className={`font-mono text-2xl font-bold tabular-nums ${
+                  className={`font-sans text-2xl font-bold tracking-tight tabular-nums ${
                     isPositive || isNegative ? "text-foreground" : "text-muted-foreground"
                   }`}
                 >
@@ -417,13 +417,13 @@ export function PartyDetailPage({ partyKind }: PartyDetailPageProps) {
 
                     <div className="shrink-0 text-right">
                       <p
-                        className={`font-mono text-sm font-bold tabular-nums ${
+                        className={`font-sans text-sm font-bold tabular-nums ${
                           isCreditSide ? "text-destructive" : "text-primary"
                         }`}
                       >
                         {formatINR(tx.amount)}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+                      <p className="mt-0.5 font-sans text-[11px] font-medium tabular-nums text-muted-foreground">
                         Bal {formatINR(tx.balance_after)}
                       </p>
                     </div>
