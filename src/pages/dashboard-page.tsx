@@ -431,7 +431,7 @@ export function DashboardPage() {
                         }
                       }}
                     >
-                      <TabsList className="h-8 rounded-lg">
+                      <TabsList className="h-8">
                         <TabsTrigger value="customer" className="gap-1.5 px-2.5 text-xs">
                           <UsersIcon className="size-3.5" aria-hidden="true" />
                           <span>Customers</span>
@@ -593,7 +593,7 @@ export function DashboardPage() {
                         <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3 py-2">
                           <span className="flex items-center gap-2 font-medium text-foreground">
                             <UsersIcon className="size-3.5" aria-hidden="true" />
-                            <span>Customers to collect ({customerSharePct}%)</span>
+                            <span>To collect ({customerSharePct}%)</span>
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono font-bold tabular-nums text-primary">
                             <ArrowDownLeftIcon className="size-3.5" aria-hidden="true" />
@@ -603,7 +603,7 @@ export function DashboardPage() {
                         <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3 py-2">
                           <span className="flex items-center gap-2 font-medium text-foreground">
                             <TruckIcon className="size-3.5" aria-hidden="true" />
-                            <span>Suppliers to pay ({supplierSharePct}%)</span>
+                            <span>To pay ({supplierSharePct}%)</span>
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono font-bold tabular-nums text-destructive">
                             <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />

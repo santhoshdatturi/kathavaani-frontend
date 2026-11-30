@@ -345,7 +345,7 @@ export function BatchVoiceReviewDialog({
                 key={row.id}
                 className={`rounded-xl border bg-background p-3 transition-colors ${
                   isNotFound || row.selectedParty === null || amountInvalid
-                    ? "border-amber-500/50 bg-amber-500/5"
+                    ? "border-warning/50 bg-warning/5"
                     : "border-border"
                 }`}
               >
@@ -391,7 +391,7 @@ export function BatchVoiceReviewDialog({
                       </>
                     ) : (
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning">
                           {isSupplierBatch ? (
                             <TruckIcon className="size-4" aria-hidden="true" />
                           ) : (
@@ -402,7 +402,7 @@ export function BatchVoiceReviewDialog({
                           <p className="truncate text-sm font-semibold text-foreground">
                             {row.partyQuery ?? `Unknown ${partyKind}`}
                           </p>
-                          <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                          <p className="text-[11px] font-medium text-warning">
                             {row.candidates.length > 0
                               ? `Select ${partyKind} below`
                               : `No matching ${partyKind} found`}

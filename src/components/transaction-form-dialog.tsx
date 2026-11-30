@@ -263,7 +263,7 @@ export function TransactionFormDialog({
             <span
               className={`absolute -right-0.5 -bottom-0.5 flex size-4.5 items-center justify-center rounded-full border border-card ${
                 isRedDirection
-                  ? "bg-destructive text-primary-foreground"
+                  ? "bg-destructive text-destructive-foreground"
                   : "bg-primary text-primary-foreground"
               }`}
               aria-hidden="true"

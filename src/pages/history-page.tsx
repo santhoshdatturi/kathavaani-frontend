@@ -54,7 +54,7 @@ export function HistoryPage() {
       crumbs={[{ label: "Ledger", to: "/ledger" }, { label: "History" }]}
       actions={
         <Tabs value={kindFilter} onValueChange={handleFilterChange}>
-          <TabsList className="h-8 rounded-lg">
+          <TabsList className="h-8">
             <TabsTrigger value="all" className="px-2.5 text-xs">
               All
             </TabsTrigger>
@@ -73,7 +73,7 @@ export function HistoryPage() {
       <div className="space-y-6 pb-20">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="font-sans text-3xl font-semibold tracking-tight text-foreground">
               History
             </h1>
             <p className="text-sm text-muted-foreground">
