@@ -2,9 +2,15 @@ import { z } from "zod";
 
 const PLACEHOLDER_CLERK_KEY = "pk_test_your_clerk_publishable_key";
 
+const DEFAULT_SITE_URL = "https://kathavaani.vercel.app";
+
 const envSchema = z.object({
   VITE_CLERK_PUBLISHABLE_KEY: z.string().optional().default(""),
   VITE_API_BASE_URL: z.url().default("http://localhost:8000/v1"),
+  VITE_SITE_URL: z
+    .url()
+    .default(DEFAULT_SITE_URL)
+    .transform((url) => url.replace(/\/+$/, "")),
   // === HACKATHON_TEST_MODE_START ===
   VITE_TEST_MODE: z.string().optional().default("false"),
   // === HACKATHON_TEST_MODE_END ===
@@ -13,6 +19,7 @@ const envSchema = z.object({
 export const env = envSchema.parse({
   VITE_CLERK_PUBLISHABLE_KEY: import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ?? "",
   VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/v1",
+  VITE_SITE_URL: import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL,
   // === HACKATHON_TEST_MODE_START ===
   VITE_TEST_MODE: import.meta.env.VITE_TEST_MODE ?? "false",
   // === HACKATHON_TEST_MODE_END ===

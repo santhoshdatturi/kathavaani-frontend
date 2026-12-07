@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AlertCircleIcon, Loader2Icon } from "lucide-react";
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { useAppAuth } from "@/hooks/use-app-auth";
 import { AppShell } from "@/components/app-shell";
 import { CustomersView } from "@/components/customers-view";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { WorkspaceLayout } from "@/components/workspace-layout";
 import { useApi } from "@/hooks/use-api";
 import { usePreferences } from "@/hooks/use-preferences";
+import { useRouteSeo } from "@/lib/seo";
 // === HACKATHON_TEST_MODE_START ===
 import { isTestMode } from "@/lib/env";
 // === HACKATHON_TEST_MODE_END ===
@@ -81,8 +82,11 @@ function SignedInGate({ crumbLabel, children }: { crumbLabel: string; children: 
 
 function App() {
   const { isLoaded: isAuthLoaded, isSignedIn, userId } = useAppAuth();
+  const location = useLocation();
   const api = useApi();
   const syncedUserRef = useRef<string | null>(null);
+
+  useRouteSeo(location.pathname);
 
   useEffect(() => {
     // === HACKATHON_TEST_MODE_START ===
@@ -120,33 +124,33 @@ function App() {
             {/* === HACKATHON_TEST_MODE_START === */}
             {!isTestMode && <Route path="/" element={<Navigate to="/ledger" replace />} />}
             {/* === HACKATHON_TEST_MODE_END === */}
-          <Route
-            path="/ledger"
-            element={
-              <SignedInGate crumbLabel="Ledger">
-                <CustomersView />
-              </SignedInGate>
-            }
-          />
-          <Route
-            path="/dashboard"
-            element={
-              <SignedInGate crumbLabel="Dashboard">
-                <DashboardPage />
-              </SignedInGate>
-            }
-          />
-          <Route
-            path="/history"
-            element={
-              <SignedInGate crumbLabel="History">
-                <HistoryPage />
-              </SignedInGate>
-            }
-          />
-          <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
-          <Route path="/suppliers/:supplierId" element={<SupplierDetailPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+            <Route
+              path="/ledger"
+              element={
+                <SignedInGate crumbLabel="Ledger">
+                  <CustomersView />
+                </SignedInGate>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <SignedInGate crumbLabel="Dashboard">
+                  <DashboardPage />
+                </SignedInGate>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <SignedInGate crumbLabel="History">
+                  <HistoryPage />
+                </SignedInGate>
+              }
+            />
+            <Route path="/customers/:customerId" element={<CustomerDetailPage />} />
+            <Route path="/suppliers/:supplierId" element={<SupplierDetailPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/ledger" replace />} />
           </Route>
         </>

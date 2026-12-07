@@ -1,0 +1,30 @@
+{
+  "name": "Katha Vaani",
+  "short_name": "Katha Vaani",
+  "description": "Voice-first digital katha for customer credit, supplier payables, and UPI QR payment reminders in 13 Indian languages.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a110d",
+  "theme_color": "#10b981",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
