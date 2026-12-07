@@ -26,6 +26,7 @@ import { HomeHistorySection } from "@/components/home-history-section";
 import { HomeLedgerSection } from "@/components/home-ledger-section";
 import { HomeRemindersSection } from "@/components/home-reminders-section";
 import { HomeVisualGuideSection } from "@/components/home-visual-guide-section";
+import { PublicFooter } from "@/components/public-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 // === HACKATHON_TEST_MODE_START ===
@@ -402,17 +403,7 @@ export function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <BrandLogo className="size-5 shrink-0" aria-hidden="true" />
-            <BrandWordmark />
-          </Link>
-          <p className="font-sans text-xs text-muted-foreground">
-            Voice-first credit ledger for your shop.
-          </p>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

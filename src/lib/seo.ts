@@ -25,6 +25,26 @@ export function resolveRouteSeo(pathname: string): PageSeoMetadata {
     return HOME_SEO;
   }
 
+  if (normalized === "/privacy") {
+    return {
+      title: "Privacy Policy — Katha Vaani",
+      description:
+        "Learn how Katha Vaani handles your account details, shop ledger records, and voice recordings.",
+      canonicalPath: "/privacy",
+      robots: "index, follow",
+    };
+  }
+
+  if (normalized === "/terms") {
+    return {
+      title: "Terms of Use — Katha Vaani",
+      description:
+        "Read the terms governing your use of Katha Vaani's voice-first digital katha and UPI payment reminder tools.",
+      canonicalPath: "/terms",
+      robots: "index, follow",
+    };
+  }
+
   if (normalized.startsWith("/sign-in")) {
     return {
       title: "Sign In — Katha Vaani",

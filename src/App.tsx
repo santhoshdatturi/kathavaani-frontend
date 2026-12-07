@@ -18,8 +18,10 @@ import { CustomerDetailPage } from "@/pages/customer-detail-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import { HistoryPage } from "@/pages/history-page";
 import { HomePage } from "@/pages/home-page";
+import { PrivacyPolicyPage } from "@/pages/privacy-policy-page";
 import { SettingsPage } from "@/pages/settings-page";
 import { SupplierDetailPage } from "@/pages/supplier-detail-page";
+import { TermsOfUsePage } from "@/pages/terms-of-use-page";
 
 function FullscreenLoading({ label }: { label: string }) {
   return (
@@ -109,6 +111,8 @@ function App() {
 
   return (
     <Routes>
+      <Route path="/privacy" element={<PrivacyPolicyPage />} />
+      <Route path="/terms" element={<TermsOfUsePage />} />
       {isSignedIn ? (
         <>
           {/* === HACKATHON_TEST_MODE_START === */}

@@ -2,11 +2,21 @@ import { describe, expect, it } from "vite-plus/test";
 import { resolveRouteSeo } from "./seo";
 
 describe("resolveRouteSeo", () => {
-  it("returns indexable marketing metadata for the root route", () => {
-    const seo = resolveRouteSeo("/");
-    expect(seo.canonicalPath).toBe("/");
-    expect(seo.robots).toContain("index, follow");
-    expect(seo.title).toContain("Katha Vaani");
+  it("returns indexable marketing metadata for public routes", () => {
+    const home = resolveRouteSeo("/");
+    expect(home.canonicalPath).toBe("/");
+    expect(home.robots).toContain("index, follow");
+    expect(home.title).toContain("Katha Vaani");
+
+    const privacy = resolveRouteSeo("/privacy");
+    expect(privacy.canonicalPath).toBe("/privacy");
+    expect(privacy.robots).toBe("index, follow");
+    expect(privacy.title).toContain("Privacy Policy");
+
+    const terms = resolveRouteSeo("/terms");
+    expect(terms.canonicalPath).toBe("/terms");
+    expect(terms.robots).toBe("index, follow");
+    expect(terms.title).toContain("Terms of Use");
   });
 
   it("marks auth and workspace routes as noindex, nofollow", () => {
