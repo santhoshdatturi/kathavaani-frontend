@@ -6,9 +6,9 @@ const PUBLIC_DIR = path.resolve(import.meta.dirname, "..", "public");
 
 function makeSocialCardSvg(width, height) {
   const isCompact = height <= 600;
-  const bottomY = height - (isCompact ? 50 : 56);
+  const bottomY = height - (isCompact ? 96 : 102);
   const contentAreaHeight = bottomY - 36;
-  const mainCenterY = contentAreaHeight / 2 + 8;
+  const mainCenterY = contentAreaHeight / 2 + 4;
   const leftCenterX = 382;
   const rightStartX = 676;
 
@@ -94,6 +94,19 @@ function makeBrandIconSvg(size, { withBackground = true } = {}) {
 </svg>`;
 }
 
+async function renderJpeg(svg, width, height, filename) {
+  const target = path.join(PUBLIC_DIR, filename);
+  const buffer = await sharp(Buffer.from(svg))
+    .resize(width, height)
+    .flatten({ background: "#f6fbf8" })
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer();
+  writeFileSync(target, buffer);
+  console.log(
+    `Generated public/${filename} (${width}x${height}, ${(buffer.length / 1024).toFixed(1)} KB)`,
+  );
+}
+
 async function renderPng(svg, width, height, filename) {
   const target = path.join(PUBLIC_DIR, filename);
   const buffer = await sharp(Buffer.from(svg))
@@ -107,8 +120,8 @@ async function renderPng(svg, width, height, filename) {
 async function main() {
   mkdirSync(PUBLIC_DIR, { recursive: true });
 
-  await renderPng(makeSocialCardSvg(1200, 630), 1200, 630, "og-image.png");
-  await renderPng(makeSocialCardSvg(1200, 600), 1200, 600, "twitter-image.png");
+  await renderJpeg(makeSocialCardSvg(1200, 630), 1200, 630, "og-image.jpg");
+  await renderJpeg(makeSocialCardSvg(1200, 600), 1200, 600, "twitter-image.jpg");
   await renderPng(makeBrandIconSvg(180), 180, 180, "apple-touch-icon.png");
   await renderPng(makeBrandIconSvg(192), 192, 192, "icon-192.png");
   await renderPng(makeBrandIconSvg(512), 512, 512, "icon-512.png");
